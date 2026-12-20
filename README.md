@@ -29,7 +29,7 @@ Tras compilar, ejecuta `python3 tests/browser_smoke.py` si tienes Playwright par
 
 ## Alcance y comprobaciones
 
-El [contrato de mapeo v1.2](MAPPING.md) y su [versión JSON](mapping.json) incorporan el cambio aprobado por Rufino para los identificadores de Patient y Encounter. El patrón es `https://rufinofoz.github.io/InterOpLab/id/{tipo}/{slug}`. Rufino autorizó por separado la publicación del proyecto y la demo.
+El [contrato de mapeo v1.2](MAPPING.md) y su [versión JSON](mapping.json) definen los identificadores de Patient y Encounter. El patrón es `https://rufinofoz.github.io/InterOpLab/id/{tipo}/{slug}`. El proyecto y la demo están publicados en GitHub y GitHub Pages.
 
 - **89/89 pruebas superadas**. Cubren el contrato, el [ejemplo de referencia (golden)](docs/golden.md) y casos negativos.
 - En Chromium se comprobó la transformación sin conexión. Con la red habilitada y la demo servida en local, cargar el ejemplo y transformarlo generó cero peticiones adicionales.
