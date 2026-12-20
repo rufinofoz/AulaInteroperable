@@ -1,6 +1,6 @@
 {
   "version": "1.2",
-  "revision": {"fecha": "2026-12-20", "nota": "Rufino aprobó el cambio de las URI de identificador de Patient y Encounter a https://rufinofoz.github.io/InterOpLab/id/{tipo}/{slug}. Las demás reglas se mantienen."},
+  "revision": {"fecha": "2026-12-20", "nota": "Se actualizaron las URI de identificador de Patient y Encounter a https://rufinofoz.github.io/InterOpLab/id/{tipo}/{slug}. Las demás reglas se mantienen."},
   "estado": "aprobado",
   "source_profile": {
     "version": "2.5.1",
@@ -1010,7 +1010,7 @@
   "proyecto": "InterOpLab",
   "licencia": "MIT",
   "aprobacion": {
-    "por": "Rufino",
+    "por": "InterOpLab",
     "fecha": "2026-12-20",
     "alcance": "Contrato de mapeo v1.2 aprobado para fase 1; no autoriza publicación, uso clínico ni tratamiento de datos reales."
   },
@@ -1048,7 +1048,7 @@
     {
       "id": "2",
       "estado": "aplicado",
-      "detalle": "InterOpLab, MIT, contrato v1.1 aprobado por Rufino."
+      "detalle": "InterOpLab, MIT, contrato v1.1 aprobado."
     },
     {
       "id": "3",

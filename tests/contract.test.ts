@@ -13,8 +13,8 @@ describe('Puerta de CI: integridad y paridad del contrato aprobado',()=>{
     expect(contract.proyecto).toBe('InterOpLab');expect(contract.licencia).toBe('MIT');
     expect(rows).toHaveLength(44);expect(contract.global_rules).toHaveLength(11);
     expect(Object.keys(issueCatalog)).toHaveLength(28);
-    expect(createHash('sha256').update(json).digest('hex')).toBe('45a92d71108d9abffb8ca6e8124b4df5e8ba157168a2f8f3075b9cdb564d47ef');
-    expect(createHash('sha256').update(md).digest('hex')).toBe('f20c1795954f6618026eebce28ed6b723fc4d6ac8d83e6a77ceb0fe5380a109a');
+    expect(createHash('sha256').update(json).digest('hex')).toBe('c0359de17cae73471fd91496ca8ab21e082f52a4babc5ebe86d965e328244d1f');
+    expect(createHash('sha256').update(md).digest('hex')).toBe('d8816ca6bc00a3cc340872de3536895751a4cdf9227af97e4faf52a58d27dc47');
   });
   it('coinciden todas las celdas, el orden, reglas, códigos, auditoría y ejemplo',()=>{
     const expected=rows.map(r=>'| '+[

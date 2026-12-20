@@ -1,5 +1,5 @@
 # MAPPING — InterOpLab · ADT^A01 → Bundle Patient + Encounter (v1.2)
-**APROBADO por Rufino · 20/12/2026 · MIT · Fase 1.** Contrato de mapeo v1.2 aprobado para fase 1; no autoriza publicación, uso clínico ni tratamiento de datos reales.
+**APROBADO · 20/12/2026 · MIT · Fase 1.** Contrato de mapeo v1.2 aprobado para fase 1; no autoriza publicación, uso clínico ni tratamiento de datos reales.
 Reglas de este laboratorio, redactadas expresamente; no son una tabla oficial HL7 v2, no constituyen una guía clínica y no prometen conformidad v2 completa. Entrada fijada a v2.5.1; destino FHIR R4 (4.0.1).
 
 ## Convenciones
@@ -124,12 +124,12 @@ Reglas de este laboratorio, redactadas expresamente; no son una tabla oficial HL
 
 ## Revisión v1.2 — 20/12/2026
 
-Rufino aprobó el cambio de las URI de identificador de Patient y Encounter a https://rufinofoz.github.io/InterOpLab/id/{tipo}/{slug}. Las demás reglas se mantienen.
+Se actualizaron las URI de identificador de Patient y Encounter a https://rufinofoz.github.io/InterOpLab/id/{tipo}/{slug}. Las demás reglas se mantienen.
 
 ## Revisión v1.1 — hallazgos de Claude
 
 - **1 · APLICADO Y YA CUMPLIA:** PV1-19 y PV1-44 ya estaban en posición correcta. Añadida marca visible TEST; emisor y autoridad DEMO-HOSP; segundo identificador SIN-CATALOGO conservado como ejemplo de omisión de system.
-- **2 · APLICADO:** InterOpLab, MIT, contrato v1.1 aprobado por Rufino.
+- **2 · APLICADO:** InterOpLab, MIT, contrato v1.1 aprobado.
 - **3 · APLICADO Y YA CUMPLIA:** Namespace nominal nuevo con slug NFD; fullUrl UUID v5 y ausencia de system para autoridad desconocida conservados.
 - **4 · APLICADO Y YA CUMPLIA:** A/N→unknown con aviso, MSH-9 por componentes y precedencia G11 nuevos. Clase fuera de I/O/E, MSH-11=T, status in-progress, PV1-45 bloqueante, fecha de admisión con hora sin zona omitida con aviso, delimitadores, escapes y 16384 bytes ya cubiertos.
 - **5 · YA CUMPLIA DOCUMENTADO:** EVN-2 y MSH-10 eran solo controles de traza; se explicita la prohibición de meta.lastUpdated, meta.tag y Bundle.identifier.
