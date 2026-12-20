@@ -66,11 +66,27 @@ try:
         assert page.locator('img').count()==0
         assert page.evaluate('localStorage.length + sessionStorage.length')==0
         assert not ctx.cookies()
+        page.select_option('#direction','inverse')
+        assert json.loads(page.input_value('#message'))==json.loads((root/'src/example-inverse.json').read_text())
+        assert 'Bundle' in page.get_attribute('#message','placeholder')
+        assert page.is_disabled('#copy') and not page.text_content('#bundle')
+        page.click('#transform')
+        segments=page.text_content('#bundle').split('\r')
+        assert len(segments)==4 and segments[2].startswith('PID|1||000123')
+        assert page.locator('#issues li').count()==4 and 'MSH' in page.inner_text('#trace')
+        assert page.get_by_role('button',name='Copiar ADT').is_enabled()
+        assert page.evaluate("typeof window.inverse")=='undefined'
+        page.fill('#message','{')
+        page.click('#transform')
+        assert page.is_disabled('#copy') and not page.text_content('#bundle')
+        assert 'JSON inválido' in page.inner_text('#issues')
+        page.select_option('#direction','forward')
+        assert page.input_value('#message')==original and not page.text_content('#issues')
         page.get_by_role('button',name='Vaciar').click()
         assert page.locator('#message').input_value()=='' and not page.locator('#bundle').inner_text()
         assert len(requests)==initial, 'Hubo solicitudes durante uso offline'
         ctx.close();browser.close()
-    print('Browser smoke: PASS — CSP, offline, Bundle, 62 trazas/9 avisos, bloqueo, XSS como texto, sin persistencia ni peticiones adicionales.')
+    print('Browser smoke: PASS — CSP, offline, selector, ADT, Bundle, 62 trazas/9 avisos, bloqueo, XSS como texto, sin persistencia ni peticiones adicionales.')
 finally:
     server.shutdown()
     server.server_close()

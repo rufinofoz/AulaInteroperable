@@ -1,0 +1,92 @@
+{
+  "resourceType": "Bundle",
+  "type": "collection",
+  "meta": {
+    "security": [
+      {
+        "system": "http://terminology.hl7.org/CodeSystem/v3-ActReason",
+        "code": "HTEST"
+      }
+    ]
+  },
+  "entry": [
+    {
+      "resource": {
+        "resourceType": "Patient",
+        "meta": {
+          "security": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/v3-ActReason",
+              "code": "HTEST"
+            }
+          ]
+        },
+        "identifier": [
+          {
+            "system": "https://rufinofoz.github.io/AulaInteroperable/id/patient/demo-hosp",
+            "value": "000123"
+          },
+          {
+            "value": "EXT-FICT-9"
+          }
+        ],
+        "name": [
+          {
+            "family": "NADIE",
+            "given": [
+              "EJEMPLO"
+            ]
+          },
+          {
+            "family": "SIN",
+            "given": [
+              "IDENTIDAD"
+            ]
+          }
+        ],
+        "birthDate": "2001-04",
+        "gender": "unknown",
+        "address": [
+          {
+            "line": [
+              "VIA IMAGINARIA 0"
+            ],
+            "city": "VILLA INVENTADA"
+          }
+        ],
+        "id": "paciente-demo"
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "Encounter",
+        "meta": {
+          "security": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/v3-ActReason",
+              "code": "HTEST"
+            }
+          ]
+        },
+        "status": "in-progress",
+        "class": {
+          "system": "http://terminology.hl7.org/CodeSystem/v3-ActCode",
+          "code": "IMP"
+        },
+        "subject": {
+          "reference": "Patient/paciente-demo"
+        },
+        "identifier": [
+          {
+            "system": "https://rufinofoz.github.io/AulaInteroperable/id/encounter/demo-hosp",
+            "value": "V-DEMO-0001"
+          }
+        ],
+        "period": {
+          "start": "2026-12-20T10:00:00+01:00"
+        },
+        "id": "encuentro-demo"
+      }
+    }
+  ]
+}

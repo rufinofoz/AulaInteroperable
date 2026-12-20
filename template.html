@@ -11,7 +11,9 @@
   <main>
     <h1>AulaInteroperable · TEST</h1>
     <p class="notice"><strong>Solo datos inventados.</strong> No introducir datos personales ni clínicos reales. Laboratorio educativo; no es un sistema sanitario ni anonimiza datos.</p>
-    <label for="message">Mensaje ADT^A01 (v2.5.1)</label>
+    <label for="direction">Dirección</label>
+    <select id="direction"><option value="forward">HL7v2 → FHIR</option><option value="inverse">FHIR → ADT^A01</option></select>
+    <label id="input-label" for="message">Mensaje ADT^A01 (v2.5.1)</label>
     <textarea id="message" rows="9" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off"></textarea>
     <div class="actions">
       <button id="transform" type="button">Transformar</button>
@@ -21,7 +23,7 @@
     <p id="status" role="status" aria-live="polite"></p>
     <div class="grid">
       <section>
-        <h2>Bundle R4</h2>
+        <h2 id="output-label">Bundle R4</h2>
         <button id="copy" type="button" disabled>Copiar JSON</button>
         <pre id="bundle" aria-label="Bundle JSON"></pre>
       </section>

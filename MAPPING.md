@@ -1,6 +1,6 @@
-# MAPPING — AulaInteroperable · ADT^A01 → Bundle Patient + Encounter (v1.3)
+# MAPPING — AulaInteroperable · ADT^A01 ↔ Bundle Patient + Encounter (v1.4)
 **APROBADO · 20/12/2026 · MIT · Fase 1.** Contrato de mapeo v1.3 aprobado para fase 1; no autoriza publicación, uso clínico ni tratamiento de datos reales.
-Reglas de este laboratorio, redactadas expresamente; no son una tabla oficial HL7 v2, no constituyen una guía clínica y no prometen conformidad v2 completa. Entrada fijada a v2.5.1; destino FHIR R4 (4.0.1).
+Reglas de este laboratorio, redactadas expresamente; no son una tabla oficial HL7 v2, no constituyen una guía clínica y no prometen conformidad v2 completa. En la ida, entrada fijada a v2.5.1; destino FHIR R4 (4.0.1).
 
 ## Convenciones
 
@@ -171,3 +171,22 @@ PV1|1|I|SALA-FICCION^CAM-0||||||||||||||||V-DEMO-0001^^^DEMO-HOSP|||||||||||||||
 ## Aviso legal y de uso
 
 AulaInteroperable: material original bajo licencia MIT; solo enseñanza con datos sintéticos, no uso clínico. HL7® y FHIR® son marcas de Health Level Seven International; su mención identifica los estándares y no implica respaldo. MIT no concede derechos sobre especificaciones, marcas ni otros materiales de terceros; no se reproducen tablas ni extractos de v2. Verificar los términos aplicables antes de publicar.
+
+## Revisión v1.4 — 20/12/2026
+
+Se incorpora la inversa interna FHIR R4 → ADT^A01 de entrenamiento. Las reglas de ida se mantienen.
+
+### Inversa del perfil propio
+
+Bundle collection R4 con exactamente un Patient y un Encounter en cualquier orden. Exigir target.security_label (system y code juntos) en meta.security de los tres. Encounter.subject.reference debe coincidir con el fullUrl del Patient o Patient/<id>. HTEST corresponde a http://terminology.hl7.org/CodeSystem/v3-ActReason. Para class se exige http://terminology.hl7.org/CodeSystem/v3-ActCode. Los sistemas por recurso son https://rufinofoz.github.io/AulaInteroperable/id/patient/demo-hosp y https://rufinofoz.github.io/AulaInteroperable/id/encounter/demo-hosp.
+
+- Cada identifier usa el system exacto de su recurso para DEMO-HOSP. Sin system usar SIN-CATALOGO con aviso. Un system ajeno bloquea.
+- MSH inventado con aviso. MSH-3 AulaInteroperable, -4 TEST, -5 y -6 vacíos, -7 instante de generación con zona, -9 ADT^A01^ADT_A01, -10 control generado, -11 T, -12 2.5.1.
+- EVN derivado con aviso. EVN-1 A01 y EVN-2 igual a PV1-44. Solo Encounter.status in-progress.
+- PID-1 y PV1-1 valen 1. PID-3 repite Patient.identifier[] como valor^^^AUTORIDAD^MR. PV1-19 usa Encounter.identifier[0] como valor^^^AUTORIDAD^VN. Ambos recursos requieren identificador con valor.
+- PID-5 repite Patient.name[] como family^given[0]. Se exige al menos un family. PID-11 usa solo address[0] como line[0]^^city.
+- PID-7 conserva la precisión de birthDate sin guiones. PID-8 convierte male, female y other en M, F y O. unknown o ausencia producen U con aviso.
+- PV1-2 usa Encounter.class de v3-ActCode (IMP → I, AMB → O, EMER → E). PV1-44 requiere period.start válido según G05, fecha completa o instante con segundos y zona. DTM conserva el offset y representa Z como +0000.
+- Separar MSH, EVN, PID y PV1 por CR y conservar campos vacíos intermedios. Escapar | ^ ~ barra inversa y & mediante F S R E T entre barras inversas. JSON inválido o infracción del perfil bloquean toda salida con error en español.
+
+Véase el [golden de Qwen](docs/golden-inverso.md). La ida sigue rechazando escapes (G02).
