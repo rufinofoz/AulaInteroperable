@@ -1,0 +1,24 @@
+name: Desempaquetar AulaInteroperable
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  desempaquetar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Desempaquetar fuentes y ejecutar pruebas
+        run: |
+          unzip -o browser-download-*.zip
+          if [ -d AulaInteroperable ]; then cp -a AulaInteroperable/. .; rm -rf AulaInteroperable; fi
+          rm -f browser-download-*.zip
+          npm ci
+          npm test
+      - name: Publicar en main
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Inversa FHIR a ADT^A01: consola con selector, contrato v1.4"
+          git push
