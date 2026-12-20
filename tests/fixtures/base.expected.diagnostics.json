@@ -205,7 +205,7 @@
       "source": "PID-3[1].4",
       "raw": "DEMO-HOSP",
       "target": "$.entry[0].resource.identifier[0].system",
-      "result": "https://interoplab.github.io/id/patient/demo-hosp",
+      "result": "https://rufinofoz.github.io/InterOpLab/id/patient/demo-hosp",
       "state": "mapped"
     },
     {
@@ -421,7 +421,7 @@
       "source": "PV1-19[1].4",
       "raw": "DEMO-HOSP",
       "target": "$.entry[1].resource.identifier[0].system",
-      "result": "https://interoplab.github.io/id/encounter/demo-hosp",
+      "result": "https://rufinofoz.github.io/InterOpLab/id/encounter/demo-hosp",
       "state": "mapped"
     },
     {

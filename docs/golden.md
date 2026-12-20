@@ -1,6 +1,6 @@
 # Comparación del golden aprobado de Qwen
 
-Contrato v1.1, revisión del 20/12/2026. La implementación, el contrato de mapeo y el build estático permanecen sin cambios.
+Contrato v1.2, revisión del 20/12/2026. Se actualizaron los dos sistemas de identificadores también en la copia de Qwen (`base.expected.qwen.original.txt`). Los UUID se mantienen.
 
 ## UUID v5 (G06/D02, marcadores históricos G03)
 
@@ -11,16 +11,16 @@ Se sustituyen las dos ocurrencias del marcador Patient y la única del marcador 
 
 ## Diferencias exactas fuera de los UUID (6)
 
-El texto recibido contiene valores system escritos como enlaces Markdown con texto idéntico al destino. No son URI FHIR literales. Se conserva el original, se extrae de cada enlace su URI literal, y se verifica mediante prueba que estas son las únicas diferencias de valores — el orden de claves JSON no es significativo (G08).
+El texto recibido contiene valores system escritos como enlaces Markdown con texto idéntico al destino. No son URI FHIR literales. En la copia actualizada se extrae de cada enlace su URI literal, y se verifica mediante prueba que estas son las únicas diferencias de valores — el orden de claves JSON no es significativo (G08).
 
-| Ruta JSON | Qwen literal | Salida del código / golden normalizado |
+| Ruta JSON | Qwen actualizado | Salida del código / golden normalizado |
 |---|---|---|
 | `$.meta.security[0].system` | `[http://terminology.hl7.org/CodeSystem/v3-ActReason](http://terminology.hl7.org/CodeSystem/v3-ActReason)` | `http://terminology.hl7.org/CodeSystem/v3-ActReason` |
 | `$.entry[0].resource.meta.security[0].system` | `[http://terminology.hl7.org/CodeSystem/v3-ActReason](http://terminology.hl7.org/CodeSystem/v3-ActReason)` | `http://terminology.hl7.org/CodeSystem/v3-ActReason` |
-| `$.entry[0].resource.identifier[0].system` | `[https://interoplab.github.io/id/patient/demo-hosp](https://interoplab.github.io/id/patient/demo-hosp)` | `https://interoplab.github.io/id/patient/demo-hosp` |
+| `$.entry[0].resource.identifier[0].system` | `[https://rufinofoz.github.io/InterOpLab/id/patient/demo-hosp](https://rufinofoz.github.io/InterOpLab/id/patient/demo-hosp)` | `https://rufinofoz.github.io/InterOpLab/id/patient/demo-hosp` |
 | `$.entry[1].resource.meta.security[0].system` | `[http://terminology.hl7.org/CodeSystem/v3-ActReason](http://terminology.hl7.org/CodeSystem/v3-ActReason)` | `http://terminology.hl7.org/CodeSystem/v3-ActReason` |
 | `$.entry[1].resource.class.system` | `[http://terminology.hl7.org/CodeSystem/v3-ActCode](http://terminology.hl7.org/CodeSystem/v3-ActCode)` | `http://terminology.hl7.org/CodeSystem/v3-ActCode` |
-| `$.entry[1].resource.identifier[0].system` | `[https://interoplab.github.io/id/encounter/demo-hosp](https://interoplab.github.io/id/encounter/demo-hosp)` | `https://interoplab.github.io/id/encounter/demo-hosp` |
+| `$.entry[1].resource.identifier[0].system` | `[https://rufinofoz.github.io/InterOpLab/id/encounter/demo-hosp](https://rufinofoz.github.io/InterOpLab/id/encounter/demo-hosp)` | `https://rufinofoz.github.io/InterOpLab/id/encounter/demo-hosp` |
 
 **Diferencias semánticas tras extraer los URI: 0.** No se ha modificado la transformación para adaptar su salida a Qwen.
 

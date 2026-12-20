@@ -6,13 +6,15 @@ const md=readFileSync(new URL('../MAPPING.md',import.meta.url),'utf8');
 const json=readFileSync(new URL('../mapping.json',import.meta.url),'utf8');
 const cell=(v:string)=>v.replaceAll('\\','&#92;').replaceAll('|','&#124;').replaceAll('\n',' ');
 describe('Puerta de CI: integridad y paridad del contrato aprobado',()=>{
-  it('exactamente v1.1, 44 filas, 11 reglas, 28 códigos y bytes aprobados',()=>{
-    expect(contract.version).toBe('1.1');expect(contract.estado).toBe('aprobado');
+  it('exactamente v1.2, 44 filas, 11 reglas, 28 códigos y bytes aprobados',()=>{
+    expect(contract.version).toBe('1.2');expect(contract.estado).toBe('aprobado');
+    expect(md).toContain('## Revisión v'+contract.version+' — '+contract.revision.fecha.split('-').reverse().join('/'));
+    expect(md).toContain(contract.revision.nota);
     expect(contract.proyecto).toBe('InterOpLab');expect(contract.licencia).toBe('MIT');
     expect(rows).toHaveLength(44);expect(contract.global_rules).toHaveLength(11);
     expect(Object.keys(issueCatalog)).toHaveLength(28);
-    expect(createHash('sha256').update(json).digest('hex')).toBe('69e7cbc6b61b6104bd59254bf890fd4913411187f57d9cf2a92d65f051952d75');
-    expect(createHash('sha256').update(md).digest('hex')).toBe('1eb25cbff28e2643dba87d524cf13036d308140ca5c233e8b7dae908833b42d9');
+    expect(createHash('sha256').update(json).digest('hex')).toBe('45a92d71108d9abffb8ca6e8124b4df5e8ba157168a2f8f3075b9cdb564d47ef');
+    expect(createHash('sha256').update(md).digest('hex')).toBe('f20c1795954f6618026eebce28ed6b723fc4d6ac8d83e6a77ceb0fe5380a109a');
   });
   it('coinciden todas las celdas, el orden, reglas, códigos, auditoría y ejemplo',()=>{
     const expected=rows.map(r=>'| '+[

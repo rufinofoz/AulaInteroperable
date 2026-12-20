@@ -24,7 +24,7 @@
         },
         "identifier": [
           {
-            "system": "https://interoplab.github.io/id/patient/demo-hosp",
+            "system": "https://rufinofoz.github.io/InterOpLab/id/patient/demo-hosp",
             "value": "000123"
           },
           {
@@ -80,7 +80,7 @@
         },
         "identifier": [
           {
-            "system": "https://interoplab.github.io/id/encounter/demo-hosp",
+            "system": "https://rufinofoz.github.io/InterOpLab/id/encounter/demo-hosp",
             "value": "V-DEMO-0001"
           }
         ],
