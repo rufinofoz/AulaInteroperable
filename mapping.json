@@ -1,6 +1,6 @@
 {
-  "version": "1.2",
-  "revision": {"fecha": "2026-12-20", "nota": "Se actualizaron las URI de identificador de Patient y Encounter a https://rufinofoz.github.io/InterOpLab/id/{tipo}/{slug}. Las demás reglas se mantienen."},
+  "version": "1.3",
+  "revision": {"fecha": "2026-12-20", "nota": "El proyecto pasa a denominarse AulaInteroperable. Se actualizaron las URI de identificador de Patient y Encounter a https://rufinofoz.github.io/AulaInteroperable/id/{tipo}/{slug}. Las demás reglas se mantienen."},
   "estado": "aprobado",
   "source_profile": {
     "version": "2.5.1",
@@ -77,7 +77,7 @@
     {
       "id": "G04",
       "title": "Identificadores",
-      "rule": "Para cada repetición admitida de PID-3 o PV1-19, usar solo .1 como value y .4.1 como autoridad local (también .4 si no hay subcomponentes). DEMO-HOSP es la única autoridad reconocida; coincidencia exacta y sin recorte. Si .1 falta, omitir la repetición con INVALID_IDENTIFIER. Si .4.1 falta o no es DEMO-HOSP, conservar value sin system con ID_AUTHORITY_UNKNOWN; no deducir del remitente ni rellenar un URI genérico. Si .4 contiene otros subcomponentes poblados, no confiar en namespace: conservar value sin system y avisar ID_AUTHORITY_UNKNOWN además de pérdida. Otros componentes ignorados producen COMPONENT_UNMAPPED. Solo después de reconocer la autoridad de forma exacta, generar slug mediante NFD de Unicode, eliminar todos los caracteres con categoría Mn, Mc o Me, convertir a minúsculas, reemplazar secuencias fuera de [a-z0-9] por un solo guion y eliminar guiones iniciales/finales. Si el slug queda vacío, omitir system con ID_AUTHORITY_UNKNOWN. Patrón https://rufinofoz.github.io/InterOpLab/id/{tipo}/{slug}, tipo=patient para PID-3 y encounter para PV1-19; DEMO-HOSP produce demo-hosp. Los systems resultantes son https://rufinofoz.github.io/InterOpLab/id/patient/demo-hosp y https://rufinofoz.github.io/InterOpLab/id/encounter/demo-hosp. URI nominal, no endpoint; no implica publicación ni garantiza resolución HTTP."
+      "rule": "Para cada repetición admitida de PID-3 o PV1-19, usar solo .1 como value y .4.1 como autoridad local (también .4 si no hay subcomponentes). DEMO-HOSP es la única autoridad reconocida; coincidencia exacta y sin recorte. Si .1 falta, omitir la repetición con INVALID_IDENTIFIER. Si .4.1 falta o no es DEMO-HOSP, conservar value sin system con ID_AUTHORITY_UNKNOWN; no deducir del remitente ni rellenar un URI genérico. Si .4 contiene otros subcomponentes poblados, no confiar en namespace: conservar value sin system y avisar ID_AUTHORITY_UNKNOWN además de pérdida. Otros componentes ignorados producen COMPONENT_UNMAPPED. Solo después de reconocer la autoridad de forma exacta, generar slug mediante NFD de Unicode, eliminar todos los caracteres con categoría Mn, Mc o Me, convertir a minúsculas, reemplazar secuencias fuera de [a-z0-9] por un solo guion y eliminar guiones iniciales/finales. Si el slug queda vacío, omitir system con ID_AUTHORITY_UNKNOWN. Patrón https://rufinofoz.github.io/AulaInteroperable/id/{tipo}/{slug}, tipo=patient para PID-3 y encounter para PV1-19; DEMO-HOSP produce demo-hosp. Los systems resultantes son https://rufinofoz.github.io/AulaInteroperable/id/patient/demo-hosp y https://rufinofoz.github.io/AulaInteroperable/id/encounter/demo-hosp. URI nominal, no endpoint; no implica publicación ni garantiza resolución HTTP."
     },
     {
       "id": "G05",
@@ -425,14 +425,14 @@
         "P.identifier[i].system"
       ],
       "operacion": "identifier_array",
-      "transformacion": "G04 por repetición, mantener orden y duplicados, compactar tras descartes. Al menos una repetición con .1 utilizable; si ninguna, REQUIRED_MISSING. Para DEMO-HOSP, system=https://rufinofoz.github.io/InterOpLab/id/patient/demo-hosp (G04).",
+      "transformacion": "G04 por repetición, mantener orden y duplicados, compactar tras descartes. Al menos una repetición con .1 utilizable; si ninguna, REQUIRED_MISSING. Para DEMO-HOSP, system=https://rufinofoz.github.io/AulaInteroperable/id/patient/demo-hosp (G04).",
       "motivo_docente": "Identidad lógica con ámbito; distinguir identificador de referencia.",
       "perdida_o_no_mapeo": "No conservar tipo, dígito de control, fechas u otras autoridades/componentes no cubiertos.",
       "parametros": {
         "value_component": "1",
         "authority_component": "4.1",
         "system_by_authority": {
-          "DEMO-HOSP": "https://rufinofoz.github.io/InterOpLab/id/patient/demo-hosp"
+          "DEMO-HOSP": "https://rufinofoz.github.io/AulaInteroperable/id/patient/demo-hosp"
         },
         "minimum_valid": 1,
         "identifier_type": "patient"
@@ -743,14 +743,14 @@
         "E.identifier[0].system"
       ],
       "operacion": "identifier_single",
-      "transformacion": "G04; si valor .1 utilizable, un Identifier en array; si no, INVALID_IDENTIFIER y omitir. Si ausente, no generar identifier. Para DEMO-HOSP, system=https://rufinofoz.github.io/InterOpLab/id/encounter/demo-hosp (G04).",
+      "transformacion": "G04; si valor .1 utilizable, un Identifier en array; si no, INVALID_IDENTIFIER y omitir. Si ausente, no generar identifier. Para DEMO-HOSP, system=https://rufinofoz.github.io/AulaInteroperable/id/encounter/demo-hosp (G04).",
       "motivo_docente": "Identificador de visita distinto de identidad dentro del Bundle.",
       "perdida_o_no_mapeo": "No suplir con MSH-10, PID-3 ni UUID.",
       "parametros": {
         "value_component": "1",
         "authority_component": "4.1",
         "system_by_authority": {
-          "DEMO-HOSP": "https://rufinofoz.github.io/InterOpLab/id/encounter/demo-hosp"
+          "DEMO-HOSP": "https://rufinofoz.github.io/AulaInteroperable/id/encounter/demo-hosp"
         },
         "identifier_type": "encounter"
       },
@@ -939,7 +939,7 @@
     },
     {
       "id": "A3",
-      "decision": "Autoridades sintéticas registradas por tipo de identificador; valor sin system si autoridad ausente/desconocida; no unir identidades entre mensajes. UUID v5 de contenido para fullUrl local del ejercicio, no identificador clínico. Namespace nominal de InterOpLab con slug NFD según G04; no consultar ni deducir una autoridad a partir de MSH-4."
+      "decision": "Autoridades sintéticas registradas por tipo de identificador; valor sin system si autoridad ausente/desconocida; no unir identidades entre mensajes. UUID v5 de contenido para fullUrl local del ejercicio, no identificador clínico. Namespace nominal de AulaInteroperable con slug NFD según G04; no consultar ni deducir una autoridad a partir de MSH-4."
     },
     {
       "id": "A4",
@@ -995,9 +995,9 @@
   "example_input": {
     "id": "a01-sintetico-01",
     "description": "TEST — Solo datos sintéticos. Ingreso ficticio con dos identificadores, dos nombres, nacimiento parcial y una autoridad sin catálogo (SIN-CATALOGO, deliberada para demostrar la omisión de system); DEMO-HOSP es la autoridad reconocida. No es golden file ni ejemplo normativo.",
-    "message_lf": "MSH|^~\\&|INTEROPLAB-TEST|DEMO-HOSP|RECEPTOR-TEST|CENTRO-DESTINO|20261220100300+0100||ADT^A01^ADT_A01|MSG-TEST-001|T|2.5.1\nEVN|A01|20261220100200+0100\nPID|1||000123^^^DEMO-HOSP~EXT-FICT-9^^^SIN-CATALOGO||NubeInventada^LinaFicticia^Mar~NubeInventada^Lina||200104|U|||Via Imaginaria 0^^Villa Inventada\nPV1|1|I|SALA-FICCION^CAM-0||||||||||||||||V-DEMO-0001^^^DEMO-HOSP|||||||||||||||||||||||||20261220100000+0100",
+    "message_lf": "MSH|^~\\&|AULAINTEROPERABLE-TEST|DEMO-HOSP|RECEPTOR-TEST|CENTRO-DESTINO|20261220100300+0100||ADT^A01^ADT_A01|MSG-TEST-001|T|2.5.1\nEVN|A01|20261220100200+0100\nPID|1||000123^^^DEMO-HOSP~EXT-FICT-9^^^SIN-CATALOGO||NubeInventada^LinaFicticia^Mar~NubeInventada^Lina||200104|U|||Via Imaginaria 0^^Villa Inventada\nPV1|1|I|SALA-FICCION^CAM-0||||||||||||||||V-DEMO-0001^^^DEMO-HOSP|||||||||||||||||||||||||20261220100000+0100",
     "verified_positions": {
-      "MSH-3": "INTEROPLAB-TEST",
+      "MSH-3": "AULAINTEROPERABLE-TEST",
       "MSH-4": "DEMO-HOSP",
       "MSH-9": "ADT^A01^ADT_A01",
       "MSH-10": "MSG-TEST-001",
@@ -1007,16 +1007,16 @@
       "PV1-44": "20261220100000+0100"
     }
   },
-  "proyecto": "InterOpLab",
+  "proyecto": "AulaInteroperable",
   "licencia": "MIT",
   "aprobacion": {
-    "por": "InterOpLab",
+    "por": "AulaInteroperable",
     "fecha": "2026-12-20",
-    "alcance": "Contrato de mapeo v1.2 aprobado para fase 1; no autoriza publicación, uso clínico ni tratamiento de datos reales."
+    "alcance": "Contrato de mapeo v1.3 aprobado para fase 1; no autoriza publicación, uso clínico ni tratamiento de datos reales."
   },
-  "legal_notice": "InterOpLab: material original bajo licencia MIT; solo enseñanza con datos sintéticos, no uso clínico. HL7® y FHIR® son marcas de Health Level Seven International; su mención identifica los estándares y no implica respaldo. MIT no concede derechos sobre especificaciones, marcas ni otros materiales de terceros; no se reproducen tablas ni extractos de v2. Verificar los términos aplicables antes de publicar.",
+  "legal_notice": "AulaInteroperable: material original bajo licencia MIT; solo enseñanza con datos sintéticos, no uso clínico. HL7® y FHIR® son marcas de Health Level Seven International; su mención identifica los estándares y no implica respaldo. MIT no concede derechos sobre especificaciones, marcas ni otros materiales de terceros; no se reproducen tablas ni extractos de v2. Verificar los términos aplicables antes de publicar.",
   "identifier_namespace": {
-    "template": "https://rufinofoz.github.io/InterOpLab/id/{tipo}/{slug}",
+    "template": "https://rufinofoz.github.io/AulaInteroperable/id/{tipo}/{slug}",
     "types": [
       "patient",
       "encounter"
@@ -1048,7 +1048,7 @@
     {
       "id": "2",
       "estado": "aplicado",
-      "detalle": "InterOpLab, MIT, contrato v1.1 aprobado."
+      "detalle": "AulaInteroperable, MIT, contrato v1.1 aprobado."
     },
     {
       "id": "3",

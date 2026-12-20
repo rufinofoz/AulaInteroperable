@@ -11,8 +11,8 @@
   },
   {
     "path": "$.entry[0].resource.identifier[0].system",
-    "qwen_literal": "[https://rufinofoz.github.io/InterOpLab/id/patient/demo-hosp](https://rufinofoz.github.io/InterOpLab/id/patient/demo-hosp)",
-    "uri_normalizado": "https://rufinofoz.github.io/InterOpLab/id/patient/demo-hosp"
+    "qwen_literal": "[https://rufinofoz.github.io/AulaInteroperable/id/patient/demo-hosp](https://rufinofoz.github.io/AulaInteroperable/id/patient/demo-hosp)",
+    "uri_normalizado": "https://rufinofoz.github.io/AulaInteroperable/id/patient/demo-hosp"
   },
   {
     "path": "$.entry[1].resource.meta.security[0].system",
@@ -26,7 +26,7 @@
   },
   {
     "path": "$.entry[1].resource.identifier[0].system",
-    "qwen_literal": "[https://rufinofoz.github.io/InterOpLab/id/encounter/demo-hosp](https://rufinofoz.github.io/InterOpLab/id/encounter/demo-hosp)",
-    "uri_normalizado": "https://rufinofoz.github.io/InterOpLab/id/encounter/demo-hosp"
+    "qwen_literal": "[https://rufinofoz.github.io/AulaInteroperable/id/encounter/demo-hosp](https://rufinofoz.github.io/AulaInteroperable/id/encounter/demo-hosp)",
+    "uri_normalizado": "https://rufinofoz.github.io/AulaInteroperable/id/encounter/demo-hosp"
   }
 ]

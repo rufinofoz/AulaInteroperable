@@ -1,4 +1,4 @@
-// Parser acotado al contrato InterOpLab v1.2. No contiene un diccionario HL7.
+// Parser acotado al contrato AulaInteroperable v1.3. No contiene un diccionario HL7.
 import { contract, type Issue, type IssueCode, type Row, type Trace, Recorder, params } from './contract';
 export type SegmentName = 'MSH' | 'EVN' | 'PID' | 'PV1';
 export const SEGMENTS = contract.source_profile.segments as SegmentName[];

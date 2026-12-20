@@ -75,7 +75,7 @@
     {
       "ruleId": "M03",
       "source": "MSH-3[1]",
-      "raw": "INTEROPLAB-TEST",
+      "raw": "AULAINTEROPERABLE-TEST",
       "target": null,
       "result": null,
       "state": "omitted"
@@ -205,7 +205,7 @@
       "source": "PID-3[1].4",
       "raw": "DEMO-HOSP",
       "target": "$.entry[0].resource.identifier[0].system",
-      "result": "https://rufinofoz.github.io/InterOpLab/id/patient/demo-hosp",
+      "result": "https://rufinofoz.github.io/AulaInteroperable/id/patient/demo-hosp",
       "state": "mapped"
     },
     {
@@ -421,7 +421,7 @@
       "source": "PV1-19[1].4",
       "raw": "DEMO-HOSP",
       "target": "$.entry[1].resource.identifier[0].system",
-      "result": "https://rufinofoz.github.io/InterOpLab/id/encounter/demo-hosp",
+      "result": "https://rufinofoz.github.io/AulaInteroperable/id/encounter/demo-hosp",
       "state": "mapped"
     },
     {
@@ -477,7 +477,7 @@
       "source": null,
       "raw": null,
       "target": "$.entry[0].fullUrl",
-      "result": "urn:uuid:6d2699f5-920f-5a26-90d4-4481a3afc4de",
+      "result": "urn:uuid:c67edc44-ae28-5806-bf1e-c285b9d28395",
       "state": "derived"
     },
     {
@@ -485,7 +485,7 @@
       "source": null,
       "raw": null,
       "target": "$.entry[1].fullUrl",
-      "result": "urn:uuid:0ad58399-c517-578e-a7af-f65a35424ccf",
+      "result": "urn:uuid:e2b2cfcc-6ec5-5395-8eeb-32263d0fd71c",
       "state": "derived"
     },
     {
@@ -493,7 +493,7 @@
       "source": null,
       "raw": null,
       "target": "$.entry[1].resource.subject.reference",
-      "result": "urn:uuid:6d2699f5-920f-5a26-90d4-4481a3afc4de",
+      "result": "urn:uuid:c67edc44-ae28-5806-bf1e-c285b9d28395",
       "state": "derived"
     },
     {

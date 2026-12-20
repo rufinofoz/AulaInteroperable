@@ -1,8 +1,8 @@
-# InterOpLab
+# AulaInteroperable
 
-[Probar la demo](https://rufinofoz.github.io/InterOpLab/)
+[Probar la demo](https://rufinofoz.github.io/AulaInteroperable/)
 
-InterOpLab es un laboratorio de interoperabilidad para Formación Profesional (FP). Permite seguir un ingreso ficticio desde un mensaje HL7® v2.5.1 hasta un Bundle FHIR® R4 de tipo `collection` con dos recursos, `Patient` y `Encounter`. La traza muestra qué ocurre con cada campo, qué información se pierde y qué valores se deducen.
+AulaInteroperable es un laboratorio de interoperabilidad para Formación Profesional (FP). Permite seguir un ingreso ficticio desde un mensaje HL7® v2.5.1 hasta un Bundle FHIR® R4 de tipo `collection` con dos recursos, `Patient` y `Encounter`. La traza muestra qué ocurre con cada campo, qué información se pierde y qué valores se deducen.
 
 Por ahora solo se admite un **subconjunto didáctico de ADT^A01** en modo de entrenamiento (`T`). Está previsto incorporar otros mensajes HL7 en futuras versiones.
 
@@ -29,7 +29,7 @@ Tras compilar, ejecuta `python3 tests/browser_smoke.py` si tienes Playwright par
 
 ## Alcance y comprobaciones
 
-El [contrato de mapeo v1.2](MAPPING.md) y su [versión JSON](mapping.json) definen los identificadores de Patient y Encounter. El patrón es `https://rufinofoz.github.io/InterOpLab/id/{tipo}/{slug}`. El proyecto y la demo están publicados en GitHub y GitHub Pages.
+El [contrato de mapeo v1.3](MAPPING.md) y su [versión JSON](mapping.json) definen los identificadores de Patient y Encounter. El patrón es `https://rufinofoz.github.io/AulaInteroperable/id/{tipo}/{slug}`. [Repositorio en GitHub](https://github.com/rufinofoz/AulaInteroperable).
 
 - **89/89 pruebas superadas**. Cubren el contrato, el [ejemplo de referencia (golden)](docs/golden.md) y casos negativos.
 - En Chromium se comprobó la transformación sin conexión. Con la red habilitada y la demo servida en local, cargar el ejemplo y transformarlo generó cero peticiones adicionales.
@@ -37,8 +37,8 @@ El [contrato de mapeo v1.2](MAPPING.md) y su [versión JSON](mapping.json) defin
 
 ## Aviso legal y de uso
 
-**Uso exclusivamente educativo en FP. Utiliza solo datos sintéticos. No introduzcas datos reales ni anonimizados.** InterOpLab no es un producto sanitario ni es apto para uso clínico, asistencial o en producción. No anonimiza ni valida datos. Los avisos explican las reglas del ejercicio.
+**Uso exclusivamente educativo en FP. Utiliza solo datos sintéticos. No introduzcas datos reales ni anonimizados.** AulaInteroperable no es un producto sanitario ni es apto para uso clínico, asistencial o en producción. No anonimiza ni valida datos. Los avisos explican las reglas del ejercicio.
 
 **Privacidad.** El procesamiento se realiza en el navegador. El autor no recibe lo que escribes. La aplicación no usa cookies, analítica ni almacenamiento persistente. La política de seguridad incluye `connect-src 'none'`. Al acceder a la demo, GitHub Pages puede registrar datos técnicos de conexión, como la dirección IP.
 
-**Marcas y licencia.** HL7® y FHIR® son marcas registradas de Health Level Seven International. InterOpLab es un proyecto independiente, sin afiliación ni respaldo de esa organización. La [licencia MIT](LICENSE) cubre el material original y no concede derechos sobre especificaciones ni marcas de terceros. El proyecto se ofrece «tal cual», sin garantías.
+**Marcas y licencia.** HL7® y FHIR® son marcas registradas de Health Level Seven International. AulaInteroperable es un proyecto independiente, sin afiliación ni respaldo de esa organización. La [licencia MIT](LICENSE) cubre el material original y no concede derechos sobre especificaciones ni marcas de terceros. El proyecto se ofrece «tal cual», sin garantías.

@@ -44,7 +44,7 @@ describe('Golden aprobado de Qwen (Bundle) + diagnóstico independiente del cons
     const p=params<{namespace:string;name_prefixes:string[]}>(getRow('D02'));
     const normalized=BASE.replaceAll('\n','\r');
     const expected=referenceIds();
-    expect(expected).toEqual(['6d2699f5-920f-5a26-90d4-4481a3afc4de','0ad58399-c517-578e-a7af-f65a35424ccf']);
+    expect(expected).toEqual(['c67edc44-ae28-5806-bf1e-c285b9d28395','e2b2cfcc-6ec5-5395-8eeb-32263d0fd71c']);
     expect(uuidV5(p.namespace,p.name_prefixes[0]+normalized)).toBe(expected[0]);
     expect(uuidV5(p.namespace,p.name_prefixes[1]+normalized)).toBe(expected[1]);
     expect(expected[0]).not.toBe(expected[1]);

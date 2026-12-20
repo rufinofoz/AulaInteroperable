@@ -33,7 +33,7 @@ try:
         ctx.route('**/*', lambda route: route.continue_() if route.request.url.startswith(url + '/') else route.abort())
         page = ctx.new_page()
         page.goto(url + '/', wait_until='networkidle')
-        assert page.title() == 'InterOpLab · TEST'
+        assert page.title() == 'AulaInteroperable · TEST'
         initial = len(requests)
         assert page.evaluate("""async () => {
           try { await fetch('/csp-no-conectar'); return false; }

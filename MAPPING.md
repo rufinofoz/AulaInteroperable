@@ -1,5 +1,5 @@
-# MAPPING — InterOpLab · ADT^A01 → Bundle Patient + Encounter (v1.2)
-**APROBADO · 20/12/2026 · MIT · Fase 1.** Contrato de mapeo v1.2 aprobado para fase 1; no autoriza publicación, uso clínico ni tratamiento de datos reales.
+# MAPPING — AulaInteroperable · ADT^A01 → Bundle Patient + Encounter (v1.3)
+**APROBADO · 20/12/2026 · MIT · Fase 1.** Contrato de mapeo v1.3 aprobado para fase 1; no autoriza publicación, uso clínico ni tratamiento de datos reales.
 Reglas de este laboratorio, redactadas expresamente; no son una tabla oficial HL7 v2, no constituyen una guía clínica y no prometen conformidad v2 completa. Entrada fijada a v2.5.1; destino FHIR R4 (4.0.1).
 
 ## Convenciones
@@ -27,7 +27,7 @@ Reglas de este laboratorio, redactadas expresamente; no son una tabla oficial HL
 | V06 · EVN-6 (O; rep. 1) · [APROBADO A4] | — | Si poblado validar SOURCE_TIME (G05), solo traza; invalidez no bloqueante. | Distinguir hora de ocurrencia de fecha específica del ingreso. | No usar como alternativa a PV1-44. |
 | P01 · PID-1 (O; rep. 1) | — | Solo traza y FIELD_UNMAPPED si poblado. | Posición de segmento ≠ identificador del paciente. | No Patient.id. |
 | P02 · PID-2 (O; rep. 1) | — | Solo traza y FIELD_UNMAPPED si poblado. | No mezclar campos de identificación heredados. | No suplanta PID-3. |
-| P03 · PID-3 (R; rep. 1..*) · [APROBADO A3] | P.identifier[i].value, P.identifier[i].system | G04 por repetición, mantener orden y duplicados, compactar tras descartes. Al menos una repetición con .1 utilizable; si ninguna, REQUIRED_MISSING. Para DEMO-HOSP, system=https://rufinofoz.github.io/InterOpLab/id/patient/demo-hosp (G04). | Identidad lógica con ámbito; distinguir identificador de referencia. | No conservar tipo, dígito de control, fechas u otras autoridades/componentes no cubiertos. |
+| P03 · PID-3 (R; rep. 1..*) · [APROBADO A3] | P.identifier[i].value, P.identifier[i].system | G04 por repetición, mantener orden y duplicados, compactar tras descartes. Al menos una repetición con .1 utilizable; si ninguna, REQUIRED_MISSING. Para DEMO-HOSP, system=https://rufinofoz.github.io/AulaInteroperable/id/patient/demo-hosp (G04). | Identidad lógica con ámbito; distinguir identificador de referencia. | No conservar tipo, dígito de control, fechas u otras autoridades/componentes no cubiertos. |
 | P04 · PID-4 (O; rep. 0..*) | — | Solo traza y FIELD_UNMAPPED por repetición poblada. | No mezclar identificadores alternativos con los admitidos. | No suplanta PID-3. |
 | P05 · PID-5 (R; rep. 1..*) | P.name[i].family, P.name[i].given[j] | Por repetición, .1.1 (o .1 simple) → family; .2 y .3 escalares no vacíos → given, en ese orden; compactar. Si no queda ninguna hoja, INVALID_NAME y descartar repetición; si ninguna repetición válida, REQUIRED_MISSING. No unir apellidos ni separar tokens por espacios. | FHIR distingue familia y lista de nombres; conserva variantes por repetición. | Sin use, título, sufijo, vigencia ni resto de subcomponentes. |
 | P07 · PID-7 (O; rep. 1) · [APROBADO A4] | P.birthDate | Aplicar DOB (G05). Ausente → omitir; inválido → DATE_INVALID; si había hora → DOB_TIME_DROPPED. | Preservar precisión de fecha y no inventar cumpleaños. | Se pierde hora/desplazamiento si existían. |
@@ -45,7 +45,7 @@ Reglas de este laboratorio, redactadas expresamente; no son una tabla oficial HL
 | E07 · PV1-7 (O; rep. 0..*) · [APROBADO A5] | — | Solo traza y FIELD_UNMAPPED por repetición poblada. | No construir un Practitioner/participante a partir de nombre aislado. | Sin Encounter.participant. |
 | E10 · PV1-10 (O; rep. 1) | — | Solo traza y FIELD_UNMAPPED si poblado. | Servicio no equivale por defecto a la clase del encuentro. | Sin serviceType. |
 | E14 · PV1-14 (O; rep. 1) | — | Solo traza y FIELD_UNMAPPED si poblado. | Origen de ingreso necesita correspondencia validada. | Sin hospitalization.admitSource. |
-| E19 · PV1-19 (O; rep. 1) · [APROBADO A3] | E.identifier[0].value, E.identifier[0].system | G04; si valor .1 utilizable, un Identifier en array; si no, INVALID_IDENTIFIER y omitir. Si ausente, no generar identifier. Para DEMO-HOSP, system=https://rufinofoz.github.io/InterOpLab/id/encounter/demo-hosp (G04). | Identificador de visita distinto de identidad dentro del Bundle. | No suplir con MSH-10, PID-3 ni UUID. |
+| E19 · PV1-19 (O; rep. 1) · [APROBADO A3] | E.identifier[0].value, E.identifier[0].system | G04; si valor .1 utilizable, un Identifier en array; si no, INVALID_IDENTIFIER y omitir. Si ausente, no generar identifier. Para DEMO-HOSP, system=https://rufinofoz.github.io/AulaInteroperable/id/encounter/demo-hosp (G04). | Identificador de visita distinto de identidad dentro del Bundle. | No suplir con MSH-10, PID-3 ni UUID. |
 | E44 · PV1-44 (O; rep. 1) · [APROBADO A4] | E.period.start | Aplicar ADMIT_TIME (G05); ausente → omitir period; sin zona/fecha inválida → aviso y omitir period. Sin fallback. | Diferenciar instante civil explícito de fecha sin hora. | No inventar offset, hora de admisión o precisión. |
 | E45 · PV1-45 (C; rep. 1) · [APROBADO A2] | — | Cualquier valor no ausente → DISCHARGE_CONFLICT bloqueante; ausencia válida. | A01 del laboratorio modela ingreso activo, no un alta. | No generar period.end ni transformar estado a finished. |
 | X00 · Otros campos poblados de estos segmentos (O; rep. 0..*) · [APROBADO A5] | — | Según G09, traza y FIELD_UNMAPPED por repetición; no crear nada. | Hacer visible pérdida fuera del subconjunto. | No diccionario v2 global. |
@@ -63,7 +63,7 @@ Reglas de este laboratorio, redactadas expresamente; no son una tabla oficial HL
 
 **G03 — Convención de coordenadas.** La fuente usa campo numerado desde 1 y repetición desde 1 (p. ej. PID-3[2].4.1); componente/subcomponente desde 1. Los índices JSON de destino empiezan en 0. En las rutas de la tabla P = $.entry[0].resource, E = $.entry[1].resource y [i]/[j] son índices finales compactados desde cero, en orden de fuente. No ordenar ni deduplicar.
 
-**G04 — Identificadores.** Para cada repetición admitida de PID-3 o PV1-19, usar solo .1 como value y .4.1 como autoridad local (también .4 si no hay subcomponentes). DEMO-HOSP es la única autoridad reconocida; coincidencia exacta y sin recorte. Si .1 falta, omitir la repetición con INVALID_IDENTIFIER. Si .4.1 falta o no es DEMO-HOSP, conservar value sin system con ID_AUTHORITY_UNKNOWN; no deducir del remitente ni rellenar un URI genérico. Si .4 contiene otros subcomponentes poblados, no confiar en namespace: conservar value sin system y avisar ID_AUTHORITY_UNKNOWN además de pérdida. Otros componentes ignorados producen COMPONENT_UNMAPPED. Solo después de reconocer la autoridad de forma exacta, generar slug mediante NFD de Unicode, eliminar todos los caracteres con categoría Mn, Mc o Me, convertir a minúsculas, reemplazar secuencias fuera de [a-z0-9] por un solo guion y eliminar guiones iniciales/finales. Si el slug queda vacío, omitir system con ID_AUTHORITY_UNKNOWN. Patrón https://rufinofoz.github.io/InterOpLab/id/{tipo}/{slug}, tipo=patient para PID-3 y encounter para PV1-19; DEMO-HOSP produce demo-hosp. Los systems resultantes son https://rufinofoz.github.io/InterOpLab/id/patient/demo-hosp y https://rufinofoz.github.io/InterOpLab/id/encounter/demo-hosp. URI nominal, no endpoint; no implica publicación ni garantiza resolución HTTP.
+**G04 — Identificadores.** Para cada repetición admitida de PID-3 o PV1-19, usar solo .1 como value y .4.1 como autoridad local (también .4 si no hay subcomponentes). DEMO-HOSP es la única autoridad reconocida; coincidencia exacta y sin recorte. Si .1 falta, omitir la repetición con INVALID_IDENTIFIER. Si .4.1 falta o no es DEMO-HOSP, conservar value sin system con ID_AUTHORITY_UNKNOWN; no deducir del remitente ni rellenar un URI genérico. Si .4 contiene otros subcomponentes poblados, no confiar en namespace: conservar value sin system y avisar ID_AUTHORITY_UNKNOWN además de pérdida. Otros componentes ignorados producen COMPONENT_UNMAPPED. Solo después de reconocer la autoridad de forma exacta, generar slug mediante NFD de Unicode, eliminar todos los caracteres con categoría Mn, Mc o Me, convertir a minúsculas, reemplazar secuencias fuera de [a-z0-9] por un solo guion y eliminar guiones iniciales/finales. Si el slug queda vacío, omitir system con ID_AUTHORITY_UNKNOWN. Patrón https://rufinofoz.github.io/AulaInteroperable/id/{tipo}/{slug}, tipo=patient para PID-3 y encounter para PV1-19; DEMO-HOSP produce demo-hosp. Los systems resultantes son https://rufinofoz.github.io/AulaInteroperable/id/patient/demo-hosp y https://rufinofoz.github.io/AulaInteroperable/id/encounter/demo-hosp. URI nominal, no endpoint; no implica publicación ni garantiza resolución HTTP.
 
 **G05 — Fechas.** Reglas léxicas estrictas ASCII, calendario gregoriano válido, año 0001–9999, horas 00–23, minutos/segundos 00–59, offset ±HHMM entre −1400 y +1400 (si HH=14, MM=00), sin -0000, fracciones ni segundos intercalares; no usar zona del navegador. SOURCE_TIME acepta exactamente YYYYMMDDHHMMSS con o sin ±HHMM; si falta offset avisa SOURCE_TIME_NO_OFFSET, sin conversión FHIR. DOB acepta YYYY, YYYYMM, YYYYMMDD o YYYYMMDDHHMMSS con o sin ±HHMM validado; emitir YYYY[-MM[-DD]] y si había hora emitir DOB_TIME_DROPPED. ADMIT_TIME acepta exactamente YYYYMMDD o YYYYMMDDHHMMSS±HHMM; convertir a YYYY-MM-DD o YYYY-MM-DDTHH:MM:SS±HH:MM conservando offset y hora local. Si un timestamp válido sin offset aparece en ADMIT_TIME, omitir con DATE_ZONE_MISSING; cualquier otra forma no admitida, imposible o precisión insuficiente se omite con DATE_INVALID. SOURCE_TIME inválido en fila R bloquea con DATE_INVALID; en fila O se omite con ese aviso.
 
@@ -116,20 +116,20 @@ Reglas de este laboratorio, redactadas expresamente; no son una tabla oficial HL
 
 - **[APROBADO A1]** Subconjunto didáctico fijo v2.5.1, cuatro segmentos y separadores estándar; MSH-11=T; obligaciones del MVP, no declaración de requisitos normativos v2. MSH-9 valida .1/.2 y .3 solo si está presente.
 - **[APROBADO A2]** Un A01 sintético representa ingreso iniciado: status=in-progress inferido; I→IMP, O→AMB y E→EMER como correspondencias de ejercicio, estas dos últimas con aviso contextual. No deducir estado de la clase ni generalizar a otros eventos. PV1-2 ausente bloquea con REQUIRED_MISSING; clase presente fuera de I/O/E bloquea con CLASS_UNSUPPORTED, salvo repetición no admitida (G11).
-- **[APROBADO A3]** Autoridades sintéticas registradas por tipo de identificador; valor sin system si autoridad ausente/desconocida; no unir identidades entre mensajes. UUID v5 de contenido para fullUrl local del ejercicio, no identificador clínico. Namespace nominal de InterOpLab con slug NFD según G04; no consultar ni deducir una autoridad a partir de MSH-4.
+- **[APROBADO A3]** Autoridades sintéticas registradas por tipo de identificador; valor sin system si autoridad ausente/desconocida; no unir identidades entre mensajes. UUID v5 de contenido para fullUrl local del ejercicio, no identificador clínico. Namespace nominal de AulaInteroperable con slug NFD según G04; no consultar ni deducir una autoridad a partir de MSH-4.
 - **[APROBADO A4]** Fecha de nacimiento admite precisión parcial y pierde la hora expresada; comienzo solo desde PV1-44, fecha completa o instante con offset explícito; no completar segundos, zona ni fecha. No usar MSH/EVN como sustituto.
 - **[APROBADO A5]** Bundle collection (no message/transaction), dos recursos exactos; exclusión deliberada de ubicación, facultativos, cuenta, telefonía, diagnósticos y otros campos; no simular referencias inexistentes ni usar extensiones. Address sí se mapea en PID-11; telecom, location y participant permanecen excluidos.
 - **[APROBADO A6]** EVN-2 (registro del evento) y MSH-10 (correlación del intercambio) son controles solo de traza; no los tratar como actualización de recurso, etiquetas ni identidad del Bundle. No se asigna meta.lastUpdated, meta.tag ni Bundle.identifier con ninguno de ellos.
 - **[APROBADO A7]** Etiquetar la colección y ambos recursos con meta.security HTEST (ActReason), sin marcar como actualizados ni usar meta.tag. Solo para pruebas sintéticas; no sustituye los controles de privacidad.
 
-## Revisión v1.2 — 20/12/2026
+## Revisión v1.3 — 20/12/2026
 
-Se actualizaron las URI de identificador de Patient y Encounter a https://rufinofoz.github.io/InterOpLab/id/{tipo}/{slug}. Las demás reglas se mantienen.
+El proyecto pasa a denominarse AulaInteroperable. Se actualizaron las URI de identificador de Patient y Encounter a https://rufinofoz.github.io/AulaInteroperable/id/{tipo}/{slug}. Las demás reglas se mantienen.
 
 ## Revisión v1.1 — hallazgos de Claude
 
 - **1 · APLICADO Y YA CUMPLIA:** PV1-19 y PV1-44 ya estaban en posición correcta. Añadida marca visible TEST; emisor y autoridad DEMO-HOSP; segundo identificador SIN-CATALOGO conservado como ejemplo de omisión de system.
-- **2 · APLICADO:** InterOpLab, MIT, contrato v1.1 aprobado.
+- **2 · APLICADO:** AulaInteroperable, MIT, contrato v1.1 aprobado.
 - **3 · APLICADO Y YA CUMPLIA:** Namespace nominal nuevo con slug NFD; fullUrl UUID v5 y ausencia de system para autoridad desconocida conservados.
 - **4 · APLICADO Y YA CUMPLIA:** A/N→unknown con aviso, MSH-9 por componentes y precedencia G11 nuevos. Clase fuera de I/O/E, MSH-11=T, status in-progress, PV1-45 bloqueante, fecha de admisión con hora sin zona omitida con aviso, delimitadores, escapes y 16384 bytes ya cubiertos.
 - **5 · YA CUMPLIA DOCUMENTADO:** EVN-2 y MSH-10 eran solo controles de traza; se explicita la prohibición de meta.lastUpdated, meta.tag y Bundle.identifier.
@@ -141,14 +141,14 @@ Se actualizaron las URI de identificador de Patient y Encounter a https://rufino
 TEST — Solo datos sintéticos. Ingreso ficticio con dos identificadores, dos nombres, nacimiento parcial y una autoridad sin catálogo (SIN-CATALOGO, deliberada para demostrar la omisión de system); DEMO-HOSP es la autoridad reconocida. No es golden file ni ejemplo normativo.
 
 ```text
-MSH|^~\&|INTEROPLAB-TEST|DEMO-HOSP|RECEPTOR-TEST|CENTRO-DESTINO|20261220100300+0100||ADT^A01^ADT_A01|MSG-TEST-001|T|2.5.1
+MSH|^~\&|AULAINTEROPERABLE-TEST|DEMO-HOSP|RECEPTOR-TEST|CENTRO-DESTINO|20261220100300+0100||ADT^A01^ADT_A01|MSG-TEST-001|T|2.5.1
 EVN|A01|20261220100200+0100
 PID|1||000123^^^DEMO-HOSP~EXT-FICT-9^^^SIN-CATALOGO||NubeInventada^LinaFicticia^Mar~NubeInventada^Lina||200104|U|||Via Imaginaria 0^^Villa Inventada
 PV1|1|I|SALA-FICCION^CAM-0||||||||||||||||V-DEMO-0001^^^DEMO-HOSP|||||||||||||||||||||||||20261220100000+0100
 ```
 
 **Posiciones verificadas:**
-- MSH-3: `INTEROPLAB-TEST`
+- MSH-3: `AULAINTEROPERABLE-TEST`
 - MSH-4: `DEMO-HOSP`
 - MSH-9: `ADT^A01^ADT_A01`
 - MSH-10: `MSG-TEST-001`
@@ -170,4 +170,4 @@ PV1|1|I|SALA-FICCION^CAM-0||||||||||||||||V-DEMO-0001^^^DEMO-HOSP|||||||||||||||
 
 ## Aviso legal y de uso
 
-InterOpLab: material original bajo licencia MIT; solo enseñanza con datos sintéticos, no uso clínico. HL7® y FHIR® son marcas de Health Level Seven International; su mención identifica los estándares y no implica respaldo. MIT no concede derechos sobre especificaciones, marcas ni otros materiales de terceros; no se reproducen tablas ni extractos de v2. Verificar los términos aplicables antes de publicar.
+AulaInteroperable: material original bajo licencia MIT; solo enseñanza con datos sintéticos, no uso clínico. HL7® y FHIR® son marcas de Health Level Seven International; su mención identifica los estándares y no implica respaldo. MIT no concede derechos sobre especificaciones, marcas ni otros materiales de terceros; no se reproducen tablas ni extractos de v2. Verificar los términos aplicables antes de publicar.

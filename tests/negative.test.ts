@@ -85,7 +85,7 @@ describe('G09 pérdida, ausencias, IDs y NFD',()=>{
     input=field(input,'PID',10,'RAZA-TEST~OTRO');
     input=field(input,'PID',13,'TEL-TEST');
     const r=transform(input),p=r.bundle!.entry[0].resource;
-    expect(p.identifier).toEqual([{value:'012',system:'https://rufinofoz.github.io/InterOpLab/id/patient/demo-hosp'},{value:'XYZ'}]);
+    expect(p.identifier).toEqual([{value:'012',system:'https://rufinofoz.github.io/AulaInteroperable/id/patient/demo-hosp'},{value:'XYZ'}]);
     expect(has(r,'COMPONENT_UNMAPPED','PID-3[1].5')).toBe(true);
     expect(has(r,'ID_AUTHORITY_UNKNOWN','PID-3[2].4.1')).toBe(true);
     expect(has(r,'COMPONENT_UNMAPPED','PID-3[2].4.2')).toBe(true);
@@ -100,8 +100,8 @@ describe('G09 pérdida, ausencias, IDs y NFD',()=>{
   it('identificadores repetidos en orden, ceros, duplicados y compactación',()=>{
     const r=variant('PID',3,'0001^^^DEMO-HOSP~^^^DEMO-HOSP~0001^^^DEMO-HOSP~Z');
     expect(r.bundle!.entry[0].resource.identifier).toEqual([
-      {value:'0001',system:'https://rufinofoz.github.io/InterOpLab/id/patient/demo-hosp'},
-      {value:'0001',system:'https://rufinofoz.github.io/InterOpLab/id/patient/demo-hosp'},{value:'Z'}]);
+      {value:'0001',system:'https://rufinofoz.github.io/AulaInteroperable/id/patient/demo-hosp'},
+      {value:'0001',system:'https://rufinofoz.github.io/AulaInteroperable/id/patient/demo-hosp'},{value:'Z'}]);
     expect(has(r,'INVALID_IDENTIFIER','PID-3[2]')).toBe(true);
     expect(has(r,'ID_AUTHORITY_UNKNOWN','PID-3[4].4')).toBe(true);
   });
@@ -120,7 +120,7 @@ describe('G09 pérdida, ausencias, IDs y NFD',()=>{
       expect(r.bundle!.entry[0].resource.identifier).toEqual([{value:'A'}]);
       expect(has(r,'ID_AUTHORITY_UNKNOWN')).toBe(true);
     }
-    expect(variant('PID',3,'A^^^DEMO-HOSP').bundle!.entry[0].resource.identifier[0].system).toBe('https://rufinofoz.github.io/InterOpLab/id/patient/demo-hosp');
+    expect(variant('PID',3,'A^^^DEMO-HOSP').bundle!.entry[0].resource.identifier[0].system).toBe('https://rufinofoz.github.io/AulaInteroperable/id/patient/demo-hosp');
   });
   it('PID-11 mantiene repeticiones, omite hojas extra y direcciones inválidas',()=>{
     const r=variant('PID',11,'Uno&Subextra^Dos^Villa^Provincia^00000^XX^EXTRA~^^^^^^NO');

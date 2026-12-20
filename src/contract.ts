@@ -32,8 +32,8 @@ export interface Row {
   auditoria: string[];
 }
 export const contract = raw;
-if (contract.version !== '1.2' || contract.estado !== 'aprobado') {
-  throw new Error('Contrato no autorizado: se requiere InterOpLab v1.2 aprobado.');
+if (contract.version !== '1.3' || contract.estado !== 'aprobado') {
+  throw new Error('Contrato no autorizado: se requiere AulaInteroperable v1.3 aprobado.');
 }
 export const rows = contract.rows as Row[];
 export const issueCatalog = contract.issue_catalog;
