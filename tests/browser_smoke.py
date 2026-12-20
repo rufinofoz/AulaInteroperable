@@ -41,6 +41,11 @@ try:
         }""") is True
         assert not any('/csp-no-conectar' in path for path in requests), 'CSP permitió una conexión'
         ctx.set_offline(True)
+        direction=page.get_by_role('combobox',name='Dirección')
+        assert direction.locator('option').all_text_contents()==[
+            'ADT^A01 → Bundle FHIR', 'Bundle FHIR → ADT^A01']
+        help_text=page.get_by_text('Perfil de ingreso: Patient + Encounter.',exact=True)
+        assert direction.input_value()=='forward' and help_text.is_visible()
         page.get_by_role('button', name='Transformar').click()
         page.wait_for_function("document.querySelector('#bundle').textContent.length > 10")
         data = json.loads(page.locator('#bundle').inner_text())
@@ -66,7 +71,8 @@ try:
         assert page.locator('img').count()==0
         assert page.evaluate('localStorage.length + sessionStorage.length')==0
         assert not ctx.cookies()
-        page.select_option('#direction','inverse')
+        direction.select_option('inverse')
+        assert help_text.is_visible()
         assert json.loads(page.input_value('#message'))==json.loads((root/'src/example-inverse.json').read_text())
         assert 'Bundle' in page.get_attribute('#message','placeholder')
         assert page.is_disabled('#copy') and not page.text_content('#bundle')

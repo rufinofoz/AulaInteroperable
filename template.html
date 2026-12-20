@@ -12,7 +12,11 @@
     <h1>AulaInteroperable · TEST</h1>
     <p class="notice"><strong>Solo datos inventados.</strong> No introducir datos personales ni clínicos reales. Laboratorio educativo; no es un sistema sanitario ni anonimiza datos.</p>
     <label for="direction">Dirección</label>
-    <select id="direction"><option value="forward">HL7v2 → FHIR</option><option value="inverse">FHIR → ADT^A01</option></select>
+    <select id="direction" aria-describedby="direction-help">
+      <option value="forward">ADT^A01 → Bundle FHIR</option>
+      <option value="inverse">Bundle FHIR → ADT^A01</option>
+    </select>
+    <div id="direction-help"><small>Perfil de ingreso: Patient + Encounter.</small></div>
     <label id="input-label" for="message">Mensaje ADT^A01 (v2.5.1)</label>
     <textarea id="message" rows="9" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off"></textarea>
     <div class="actions">
