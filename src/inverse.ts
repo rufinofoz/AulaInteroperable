@@ -84,14 +84,15 @@ function convert(input:string,options:Options){
       const authority=system?'DEMO-HOSP':'SIN-CATALOGO';
       const patient=type==='Patient';
       return field(patient?'PID-3':'PV1-19',source,item,
-        escapeHL7(id)+'^^^'+authority+(patient?'^MR':'^VN'),'Autoridad asignada por system.');
+        escapeHL7(id)+'^^^'+authority+(patient?'^MR':'^VN'),
+        system?'Autoridad asignada por system.':'Sin system se usa SIN-CATALOGO.');
     });
   }
   const time=options.now?.()??new Date().toISOString().slice(0,19)+'Z';
   const control=options.controlId??crypto.randomUUID().slice(0,18);
   const msh=field('MSH','Generación local',time,
     'MSH|^~\\&|AulaInteroperable|TEST|||'+dtm(time,'MSH-7')+'||ADT^A01^ADT_A01|'+
-    escapeHL7(required(control,'MSH-10'))+'|T|2.5.1',warnings[0],true);
+    escapeHL7(required(control,'MSH-10'))+'|T|2.5.1',warnings[0]+' MSH-11=T indica entrenamiento.',true);
   const start=object(e.period).start;
   const stamp=dtm(start,'Encounter.period.start');
   const evn=field('EVN','Encounter.period.start',start,'EVN|A01|'+stamp,warnings[1],true);
@@ -101,20 +102,23 @@ function convert(input:string,options:Options){
   const names=list(p.name,'Patient.name').map(object);
   check(names.some(n=>typeof n.family==='string' && n.family.trim()),'Falta un Patient.name con family.');
   pid[5]=names.map((n,i)=>{
-    const given=list(n.given,'Patient.name.given')[0];
-    const value=optional(n.family,'family')+'^'+optional(given,'given');
+    const given=list(n.given,'Patient.name.given');
+    const value=optional(n.family,'family')+'^'+optional(given[0],'given');
     check(value!=='^','Patient.name requiere family o given.');
-    return field('PID-5','Patient.name['+i+']',n,value,'Se conserva solo el primer given.');
+    return field('PID-5','Patient.name['+i+']',n,value,
+      given.length>1?'Se conserva solo el primer given.':'Se conservan los componentes presentes del nombre.');
   }).join('~');
   if(p.birthDate!==undefined){
     const date=required(p.birthDate,'Patient.birthDate');
     const raw=date.replaceAll('-','');
     check(raw.length<=8 && birthDate(raw).value===date,'Patient.birthDate inválida.');
-    pid[7]=field('PID-7','Patient.birthDate',date,raw);
+    pid[7]=field('PID-7','Patient.birthDate',date,raw,
+      raw.length<8?'Se conserva la precisión parcial de birthDate.':'Se eliminan los guiones de la fecha completa.');
   }
   const gender=coded(profile.gender_map,p.gender===undefined?'unknown':p.gender,'Patient.gender');
   if(gender==='U')warnings.push('Patient.gender '+(p.gender??'ausente')+' → U.');
-  pid[8]=field('PID-8','Patient.gender',p.gender,gender);
+  pid[8]=field('PID-8','Patient.gender',p.gender,gender,
+    'Patient.gender '+(p.gender??'ausente')+' → '+gender+'.');
   const addr=object(list(p.address,'Patient.address')[0]);
   const line=optional(list(addr.line,'address.line')[0],'line'), city=optional(addr.city,'city');
   if(line||city)pid[11]=field('PID-11','Patient.address[0]',addr,line+'^^'+city,'Solo primera línea y ciudad.');

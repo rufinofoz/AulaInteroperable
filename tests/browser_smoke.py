@@ -71,7 +71,19 @@ try:
         assert 'Bundle' in page.get_attribute('#message','placeholder')
         assert page.is_disabled('#copy') and not page.text_content('#bundle')
         page.click('#transform')
-        segments=page.text_content('#bundle').split('\r')
+        output=page.locator('#bundle')
+        assert output.is_visible()
+        segments=output.inner_text().split('\n')
+        assert [line.split('|')[0] for line in segments]==['MSH','EVN','PID','PV1']
+        assert output.evaluate('''el => {
+            const range=document.createRange();
+            range.selectNodeContents(el);
+            return new Set([...range.getClientRects()].filter(r=>r.width).map(r=>r.top)).size;
+        }''')==4
+        ctx.grant_permissions(['clipboard-read','clipboard-write'],origin=url)
+        page.click('#copy')
+        page.locator("#status").filter(has_text="copiado").wait_for(timeout=3000)
+        assert page.evaluate('navigator.clipboard.readText()')=='\r'.join(segments)
         assert len(segments)==4 and segments[2].startswith('PID|1||000123')
         assert page.locator('#issues li').count()==4 and 'MSH' in page.inner_text('#trace')
         assert page.get_by_role('button',name='Copiar ADT').is_enabled()

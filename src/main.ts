@@ -19,7 +19,7 @@ function render():void{
     ? result.issues.map(issue=>(issue.severity==='error'?'Error':'Aviso')+' · '+issue.code+' · '+(issue.source??'Derivado/estructura')+' — '+issueCatalog[issue.code])
     : result.error?['Error · '+result.error]:result.warnings.map(w=>'Aviso · '+w);
   last='bundle' in result?(result.bundle?JSON.stringify(result.bundle,null,2):null):result.adt;
-  if(last){output.textContent=last;copy.disabled=false;}
+  if(last){output.textContent=reverse()?last.replaceAll('\r','\n'):last;copy.disabled=false;}
   for(const notice of notices){
     const li=document.createElement('li');
     li.textContent=notice;
