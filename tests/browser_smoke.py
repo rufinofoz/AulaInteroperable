@@ -1,0 +1,76 @@
+"""Prueba opcional de Chromium real. Requiere Python + playwright y Chromium instalado.
+Solo carga el build desde 127.0.0.1; corta toda conexión después.
+No descarga navegadores, no publica nada.
+"""
+from functools import partial
+from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
+from pathlib import Path
+import json
+import os
+import shutil
+import threading
+from playwright.sync_api import sync_playwright
+
+root = Path(__file__).resolve().parents[1]
+dist = root / 'dist'
+assert (dist / 'index.html').is_file(), 'Ejecuta npm run build primero'
+requests = []
+class Handler(SimpleHTTPRequestHandler):
+    def log_message(self, fmt, *args):
+        requests.append(self.path)
+server = ThreadingHTTPServer(('127.0.0.1', 0), partial(Handler, directory=str(dist)))
+thread = threading.Thread(target=server.serve_forever, daemon=True)
+thread.start()
+url = f'http://127.0.0.1:{server.server_port}'
+chromium = os.environ.get('CHROMIUM_PATH') or shutil.which('chromium') or shutil.which('google-chrome')
+assert chromium, 'Instala Chromium localmente o configura CHROMIUM_PATH'
+try:
+    with sync_playwright() as pw:
+        browser = pw.chromium.launch(executable_path=chromium, headless=True,
+           args=['--no-sandbox','--disable-background-networking','--no-default-browser-check','--no-first-run'])
+        ctx = browser.new_context()
+        # Abortamos cualquier petición fuera del servidor estático de loopback.
+        ctx.route('**/*', lambda route: route.continue_() if route.request.url.startswith(url + '/') else route.abort())
+        page = ctx.new_page()
+        page.goto(url + '/', wait_until='networkidle')
+        assert page.title() == 'InterOpLab · TEST'
+        initial = len(requests)
+        assert page.evaluate("""async () => {
+          try { await fetch('/csp-no-conectar'); return false; }
+          catch { return true; }
+        }""") is True
+        assert not any('/csp-no-conectar' in path for path in requests), 'CSP permitió una conexión'
+        ctx.set_offline(True)
+        page.get_by_role('button', name='Transformar').click()
+        page.wait_for_function("document.querySelector('#bundle').textContent.length > 10")
+        data = json.loads(page.locator('#bundle').inner_text())
+        assert data['type']=='collection' and len(data['entry'])==2
+        assert data['entry'][1]['resource']['subject']['reference']==data['entry'][0]['fullUrl']
+        assert all(r['meta']['security'][0]['code']=='HTEST' for r in [data,*[x['resource'] for x in data['entry']]])
+        assert page.locator('#trace tr').count()==62
+        assert page.locator('#issues li').count()==9
+        assert page.get_by_role('button',name='Copiar JSON').is_enabled()
+        # Edición elimina resultados anteriores; inválido bloquea copia.
+        page.locator('#message').fill('NO ES UN MENSAJE')
+        assert not page.locator('#bundle').inner_text()
+        page.get_by_role('button',name='Transformar').click()
+        assert page.get_by_role('button',name='Copiar JSON').is_disabled()
+        assert 'STRUCTURE' in page.locator('#issues').inner_text()
+        # HTML en datos sintéticos se muestra como texto, nunca como elemento ejecutable.
+        page.get_by_role('button',name='Cargar ejemplo').click()
+        original=page.locator('#message').input_value()
+        payload='<img src=x onerror=alert(1)>'
+        page.locator('#message').fill(original.replace('NubeInventada',payload,1))
+        page.get_by_role('button',name='Transformar').click()
+        assert payload in page.locator('#bundle').inner_text()
+        assert page.locator('img').count()==0
+        assert page.evaluate('localStorage.length + sessionStorage.length')==0
+        assert not ctx.cookies()
+        page.get_by_role('button',name='Vaciar').click()
+        assert page.locator('#message').input_value()=='' and not page.locator('#bundle').inner_text()
+        assert len(requests)==initial, 'Hubo solicitudes durante uso offline'
+        ctx.close();browser.close()
+    print('Browser smoke: PASS — CSP, offline, Bundle, 62 trazas/9 avisos, bloqueo, XSS como texto, sin persistencia ni peticiones adicionales.')
+finally:
+    server.shutdown()
+    server.server_close()

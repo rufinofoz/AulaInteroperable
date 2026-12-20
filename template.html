@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'none'; img-src 'none'; font-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; worker-src 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>InterOpLab · TEST</title>
+  <link rel="stylesheet" href="/src/style.css">
+</head>
+<body>
+  <main>
+    <h1>InterOpLab · TEST</h1>
+    <p class="notice"><strong>Solo datos inventados.</strong> No introducir datos personales ni clínicos reales. Laboratorio educativo; no es un sistema sanitario ni anonimiza datos.</p>
+    <label for="message">Mensaje ADT^A01 (v2.5.1)</label>
+    <textarea id="message" rows="9" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off"></textarea>
+    <div class="actions">
+      <button id="transform" type="button">Transformar</button>
+      <button id="example" type="button">Cargar ejemplo</button>
+      <button id="clear" type="button">Vaciar</button>
+    </div>
+    <p id="status" role="status" aria-live="polite"></p>
+    <div class="grid">
+      <section>
+        <h2>Bundle R4</h2>
+        <button id="copy" type="button" disabled>Copiar JSON</button>
+        <pre id="bundle" aria-label="Bundle JSON"></pre>
+      </section>
+      <section>
+        <h2>Avisos y errores</h2>
+        <ul id="issues"></ul>
+      </section>
+    </div>
+    <section>
+      <h2>Traza campo a campo</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Regla</th><th>Origen</th><th>Valor</th><th>Destino</th><th>Resultado</th><th>Estado</th><th>Motivo</th></tr></thead>
+          <tbody id="trace"></tbody>
+        </table>
+      </div>
+    </section>
+    <footer>InterOpLab · MIT · HL7® y FHIR® son marcas de Health Level Seven International; su mención no implica respaldo.</footer>
+  </main>
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>
