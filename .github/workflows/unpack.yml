@@ -1,0 +1,22 @@
+name: unpack
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  unpack:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Descomprimir fuentes tono neutro y retirar zip
+        run: |
+          unzip -o "*InterOpLab-fuentes.zip" -d /tmp/unpack
+          src=/tmp/unpack
+          if [ -d /tmp/unpack/InterOpLab ]; then src=/tmp/unpack/InterOpLab; fi
+          cp -a "$src"/. .
+          rm -f browser-download-*.zip
+          git config user.name "rufinofoz"
+          git config user.email "rufinofoz@users.noreply.github.com"
+          git add -A
+          git commit -m "Textos del proyecto en tono neutro"
+          git push
