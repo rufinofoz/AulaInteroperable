@@ -1175,7 +1175,7 @@
     "fecha": "2026-12-21",
     "alcance": "Ingreso, alta y actualización demográfica en modo TEST."
   },
-  "legal_notice": "AulaInteroperable: material original bajo licencia MIT; solo enseñanza con datos sintéticos, no uso clínico. HL7® y FHIR® son marcas de Health Level Seven International; su mención identifica los estándares y no implica respaldo. MIT no concede derechos sobre especificaciones, marcas ni otros materiales de terceros; no se reproducen tablas ni extractos de v2. Verificar los términos aplicables antes de publicar.",
+  "legal_notice": "AulaInteroperable: material original bajo licencia MIT; solo enseñanza con datos sintéticos, no uso clínico. HL7® y FHIR® son marcas de Health Level Seven International; su mención identifica los estándares y no implica respaldo. MIT no concede derechos sobre especificaciones, marcas ni otros materiales de terceros; no se reproducen tablas ni extractos de v2.",
   "identifier_namespace": {
     "template": "https://rufinofoz.github.io/AulaInteroperable/id/{tipo}/{slug}",
     "types": [

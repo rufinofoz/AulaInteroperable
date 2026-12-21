@@ -177,3 +177,31 @@ describe('Foto completa y pérdidas',()=>{
     expect(segment(r.adt!,1)[2]).toBe('20261221183000+0000');
   });
 });
+
+describe('A08 · primera dirección',()=>{
+  it.each([
+    {address:['CALLE NUEVA 5, VILLA']},
+    {address:[null]},
+    {address:[['CALLE 5']]}
+  ])('avisa y registra I15 para $address',({address})=>{
+    const r=run(p=>{p.address=address;});
+    expect(segment(r.adt!,2)[11]??'').toBe('');
+    expect(r.warnings).toContain('Patient.address[0] · Se omite este dato porque queda fuera del perfil demográfico A08.');
+    expect(r.trace).toContainEqual(expect.objectContaining({
+      ruleId:'I15',source:'Patient.address[0]',state:'omitted',target:null,result:null,
+      raw:typeof address[0]==='string'?address[0]:JSON.stringify(address[0])
+    }));
+  });
+  it.each([
+    {caso:'válida',pid11:'CALLE 5^^VILLA'},
+    {caso:'ausente',pid11:''}
+  ])('sin pérdidas de dirección si está $caso',({pid11})=>{
+    const r=run(p=>{
+      if(pid11)p.address=[{line:['CALLE 5'],city:'VILLA'}];
+      else delete p.address;
+    });
+    expect(segment(r.adt!,2)[11]??'').toBe(pid11);
+    expect(r.warnings.some(w=>w.startsWith('Patient.address'))).toBe(false);
+    expect(r.trace.some(t=>t.ruleId==='I15'&&t.source?.startsWith('Patient.address'))).toBe(false);
+  });
+});

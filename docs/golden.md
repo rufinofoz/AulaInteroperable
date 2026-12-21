@@ -1,30 +1,26 @@
 # Referencia de ingreso y alta
 
-Para A01 se conservan los sistemas de identificadores del ejemplo original (`base.expected.original.txt`). Los UUID v5 se calculan sobre el mensaje normalizado completo, incluidos los valores sintéticos de PID-5.
+## Ingreso A01
 
-## UUID v5 (G06/D02, marcadores históricos G03)
+El [Bundle esperado](../tests/fixtures/base.expected.json) contiene un Patient y un Encounter. Los UUID v5 se calculan sobre el mensaje normalizado completo, incluidos los valores sintéticos de PID-5 (G06/D02).
 
 - Patient: `urn:uuid:24c325c1-d8e8-5376-9cb0-b884e1a9cfb9`.
 - Encounter: `urn:uuid:66902ea6-a0fe-5153-a0a9-759ec8e4d9fc`.
 
-Se sustituyen las dos ocurrencias del marcador Patient y la única del marcador Encounter; desaparecen al sustituirlos los escapes de las aperturas angulares que venían en el mensaje.
+El campo `Encounter.subject.reference` coincide con el `fullUrl` de la entrada de Patient. La comparación del Bundle ignora el orden de las claves JSON (G08).
 
-## Diferencias exactas fuera de los UUID (6)
+### URI de los sistemas
 
-El texto recibido contiene valores system escritos como enlaces Markdown con texto idéntico al destino. No son URI FHIR literales. En la copia actualizada se extrae de cada enlace su URI literal, y se verifica mediante prueba que estas son las únicas diferencias de valores — el orden de claves JSON no es significativo (G08).
+| Ruta JSON | URI esperada |
+|---|---|
+| `$.meta.security[0].system` | `http://terminology.hl7.org/CodeSystem/v3-ActReason` |
+| `$.entry[0].resource.meta.security[0].system` | `http://terminology.hl7.org/CodeSystem/v3-ActReason` |
+| `$.entry[0].resource.identifier[0].system` | `https://rufinofoz.github.io/AulaInteroperable/id/patient/demo-hosp` |
+| `$.entry[1].resource.meta.security[0].system` | `http://terminology.hl7.org/CodeSystem/v3-ActReason` |
+| `$.entry[1].resource.class.system` | `http://terminology.hl7.org/CodeSystem/v3-ActCode` |
+| `$.entry[1].resource.identifier[0].system` | `https://rufinofoz.github.io/AulaInteroperable/id/encounter/demo-hosp` |
 
-| Ruta JSON | Entrada de referencia | Salida del código / golden normalizado |
-|---|---|---|
-| `$.meta.security[0].system` | `[http://terminology.hl7.org/CodeSystem/v3-ActReason](http://terminology.hl7.org/CodeSystem/v3-ActReason)` | `http://terminology.hl7.org/CodeSystem/v3-ActReason` |
-| `$.entry[0].resource.meta.security[0].system` | `[http://terminology.hl7.org/CodeSystem/v3-ActReason](http://terminology.hl7.org/CodeSystem/v3-ActReason)` | `http://terminology.hl7.org/CodeSystem/v3-ActReason` |
-| `$.entry[0].resource.identifier[0].system` | `[https://rufinofoz.github.io/AulaInteroperable/id/patient/demo-hosp](https://rufinofoz.github.io/AulaInteroperable/id/patient/demo-hosp)` | `https://rufinofoz.github.io/AulaInteroperable/id/patient/demo-hosp` |
-| `$.entry[1].resource.meta.security[0].system` | `[http://terminology.hl7.org/CodeSystem/v3-ActReason](http://terminology.hl7.org/CodeSystem/v3-ActReason)` | `http://terminology.hl7.org/CodeSystem/v3-ActReason` |
-| `$.entry[1].resource.class.system` | `[http://terminology.hl7.org/CodeSystem/v3-ActCode](http://terminology.hl7.org/CodeSystem/v3-ActCode)` | `http://terminology.hl7.org/CodeSystem/v3-ActCode` |
-| `$.entry[1].resource.identifier[0].system` | `[https://rufinofoz.github.io/AulaInteroperable/id/encounter/demo-hosp](https://rufinofoz.github.io/AulaInteroperable/id/encounter/demo-hosp)` | `https://rufinofoz.github.io/AulaInteroperable/id/encounter/demo-hosp` |
-
-**Diferencias semánticas tras extraer los URI: 0.**
-
-El ejemplo A01 conserva 62 registros de traza y 9 avisos. MSH-9 indica el evento elegido y STATUS_INFERRED explica el origen de in-progress.
+El ingreso genera 62 registros de traza y 9 avisos. MSH-9 identifica el evento y `STATUS_INFERRED` explica cómo se obtiene el estado `in-progress`.
 
 ## Alta A03
 

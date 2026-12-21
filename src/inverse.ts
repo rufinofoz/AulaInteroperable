@@ -212,6 +212,7 @@ function convert(input:string,options:Options){
   if(line||city)pid[11]=field('PID-11','Patient.address[0]',addr,line+'^^'+city,'Solo primera línea y ciudad.');
   if(update){
     const path='Patient.address[0]';
+    if(addresses.length && !Object.keys(addr).length)loss(path,addresses[0]);
     for(let i=1;i<lines.length;i++)loss(path+'.line['+i+']',lines[i]);
     for(const key of ['state','postalCode','country'])loss(path+'.'+key,addr[key]);
     extras(path,addr,['line','city','state','postalCode','country']);
