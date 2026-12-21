@@ -1,4 +1,4 @@
-// Parser acotado al contrato AulaInteroperable v1.4. No contiene un diccionario HL7.
+// Parser acotado al contrato AulaInteroperable v1.5. No contiene un diccionario HL7.
 import { contract, type Issue, type IssueCode, type Row, type Trace, Recorder, params } from './contract';
 export type SegmentName = 'MSH' | 'EVN' | 'PID' | 'PV1';
 export const SEGMENTS = contract.source_profile.segments as SegmentName[];
@@ -117,11 +117,6 @@ export function scanExplicitNulls(field: Field, row: Row, rec: Recorder): void {
 // no se consideran errores de estructura. Así no se pierde el diagnóstico de los demás campos.
 export function preflightField(field: Field, row: Row, rec: Recorder): boolean {
   scanExplicitNulls(field, row, rec);
-  if (row.id === 'E45' && field.repetitions.some(isPopulated)) {
-    rec.issue('DISCHARGE_CONFLICT', 'error', field.coordinate, row.id);
-    rec.add(row, field.coordinate, field.raw, 'error');
-    return false;
-  }
   if (row.repeticiones === '1' && field.repetitions.length > 1) {
     const severity = row.obligacion === 'R' ? 'error' : 'warning';
     rec.issue('REPETITION_UNSUPPORTED', severity, field.coordinate, row.id);
@@ -141,8 +136,8 @@ export function isScalar(raw: string | null): raw is string {
 export function validateControl(field: Field, row: Row, rec: Recorder): boolean {
   const rep = field.repetitions[0];
   const raw = rep.raw!;
-  const fail = (code: IssueCode, where = rep.coordinate) => {
-    rec.issue(code, 'error', where, row.id);
+  const fail = (code: IssueCode, where = rep.coordinate, value = '') => {
+    rec.issue(code, 'error', where, row.id, value);
     rec.add(row, rep.coordinate, raw, 'error');
     return false;
   };
@@ -150,12 +145,16 @@ export function validateControl(field: Field, row: Row, rec: Recorder): boolean 
     const p = params<{ required_components: Record<string,string>; optional_components: Record<string,string> }>(row);
     const r = (n: string) => rep.components[Number(n)-1]?.raw;
     if (Object.keys(p.required_components).some(n => isAbsent(r(n)))) return fail('REQUIRED_MISSING', field.coordinate);
-    if (Object.entries(p.required_components).some(([n,v]) => r(n) !== v) ||
-        Object.entries(p.optional_components).some(([n,v]) => !isAbsent(r(n)) && r(n) !== v) ||
+    const trigger = r('2')!;
+    if (r('1')==='ADT' && Object.hasOwn(contract.eventProfiles,trigger) && trigger!==rec.event)
+      return fail('EVENT_SELECTION_CONFLICT',rep.coordinate,trigger);
+    const expected=(pattern:string)=>pattern.replace('{evento}',rec.event);
+    if (Object.entries(p.required_components).some(([n,v]) => r(n) !== expected(v)) ||
+        Object.entries(p.optional_components).some(([n,v]) => !isAbsent(r(n)) && r(n) !== expected(v)) ||
         rep.components.slice(3).some(c => c.subcomponents.some(l => !isAbsent(l.raw)))) return fail('UNSUPPORTED_EVENT');
   } else if (row.operacion === 'require_literal' || row.operacion === 'check_if_present') {
     const p = params<{equals:string;error?:IssueCode}>(row);
-    if (raw !== p.equals) return fail(p.error ?? 'DELIMITERS');
+    if (raw !== p.equals.replace('{evento}',rec.event)) return fail(p.error ?? 'DELIMITERS');
   } else if (row.operacion === 'required_text_trace' && !isScalar(raw)) {
     return fail('REQUIRED_MISSING', field.coordinate);
   } else if (row.operacion === 'charset_trace') {
@@ -163,6 +162,8 @@ export function validateControl(field: Field, row: Row, rec: Recorder): boolean 
       rec.issue('CHARSET_UNMAPPED','warning',rep.coordinate,row.id);
     }
   }
-  rec.add(row, rep.coordinate, raw, 'omitted');
+  if(row.id==='M09') rec.add(row,rep.coordinate,raw,'omitted','Evento seleccionado',rec.event,
+    'Evento declarado por el alumno y validado frente a MSH-9. No se escribe en el Bundle.');
+  else rec.add(row, rep.coordinate, raw, 'omitted');
   return true;
 }

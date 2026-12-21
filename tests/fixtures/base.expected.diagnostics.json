@@ -52,7 +52,8 @@
       "ruleId": "D04",
       "source": null,
       "code": "STATUS_INFERRED",
-      "severity": "warning"
+      "severity": "warning",
+      "message": "Para A01: Encounter.status=in-progress se deriva del A01 seleccionado; no se recibió como dato HL7."
     }
   ],
   "trace": [
@@ -116,8 +117,8 @@
       "ruleId": "M09",
       "source": "MSH-9[1]",
       "raw": "ADT^A01^ADT_A01",
-      "target": null,
-      "result": null,
+      "target": "Evento seleccionado",
+      "result": "A01",
       "state": "omitted"
     },
     {

@@ -1,24 +1,19 @@
-# AulaInteroperable
+# AulaInteroperable · Ingreso A01 y alta A03
 
 [Probar la demo](https://rufinofoz.github.io/AulaInteroperable/)
 
-AulaInteroperable es un laboratorio de interoperabilidad para Formación Profesional (FP). Permite seguir un ingreso ficticio desde un mensaje HL7® v2.5.1 hasta un Bundle FHIR® R4 de tipo `collection` con dos recursos, `Patient` y `Encounter`, y recorrer el camino inverso. La traza muestra qué ocurre con cada campo, qué información se pierde y qué valores se deducen.
+Laboratorio de Formación Profesional para explorar **ADT^A01 (ingreso)** y **ADT^A03 (alta)** de HL7® v2.5.1 en ambas direcciones con FHIR® R4 v4.0.1. Cada ejercicio usa un mensaje y un Bundle JSON de tipo `collection` con un `Patient` y un `Encounter`. La traza muestra el origen de cada valor y las pérdidas de información.
 
-Por ahora solo se admite un **subconjunto didáctico de ADT^A01** en modo de entrenamiento (`T`). Está previsto incorporar otros mensajes HL7 en futuras versiones.
+## Sigue un alta sintética
 
-## Primer ejercicio
+1. Elige **A03 · Alta** en **Evento ADT** y **ADT^A03 → Bundle FHIR** en **Dirección**. Cada cambio carga un ejemplo y limpia la salida anterior.
+2. Pulsa **Transformar**. Compara PV1-44 y PV1-45 con `period.start` y `period.end`. El ingreso es el 20 de diciembre de 2026 a las 10:00 y el alta el día 21 a las 12:00, ambos con zona +01:00. Busca `home` en la traza de PV1-36.
+3. Copia el JSON y selecciona **Bundle FHIR → ADT^A03**. Pégalo y transforma. MSH-7 y EVN-2 indican el mismo instante de generación. EVN-6 se infiere del alta. PV1-3 queda vacío porque la localización se perdió en la ida.
+4. Cambia `finished` a `in-progress` sin cambiar el evento. La consola muestra `STATUS_CONFLICT` y bloquea la copia.
 
-1. Pulsa **Cargar ejemplo** y después **Transformar**.
-2. Busca `PID-3` en la traza y compara sus repeticiones con los identificadores de `Patient`.
-3. Revisa los avisos y comprueba cómo `Encounter.subject.reference` enlaza con la primera entrada del Bundle.
+El evento lo eliges tú: AulaInteroperable no lo deduce del mensaje ni del Bundle. El perfil A01 exige un encuentro en curso con ingreso, sin alta ni disposición. A03 exige un encuentro finalizado con ingreso y alta de la misma precisión. La disposición es opcional. Se admiten fechas completas o instantes con segundos y zona explícita. Cada transformación es independiente.
 
-## Volver a ADT^A01
-
-Selecciona **FHIR → ADT^A01**. El cambio carga el Bundle sintético de Qwen y borra la salida anterior. Pulsa **Transformar** y compara EVN-2 con PV1-44. Ambos proceden de `Encounter.period.start`. La cabecera TEST usa el reloj actual en UTC y un identificador de control nuevo. **Copiar ADT** usa el mensaje con segmentos separados por CR.
-
-Prueba a cambiar `in-progress` por `finished`. La consola explica el error y bloquea la copia. El perfil exige HTEST en el Bundle y en ambos recursos. La inversa solo está disponible en la consola y funciona sin red.
-
-Para repetir la ida y vuelta, copia el JSON del primer ejercicio antes de cambiar de dirección y pégalo sobre el ejemplo. Compara los identificadores, la fecha y la clase. Se añaden MR y VN, se conserva solo el primer nombre de pila de cada repetición y se pierde la ubicación PV1-3.
+El ejercicio usa `MSH-11=T` y la marca HTEST en el Bundle y en ambos recursos. **Copiar ADT** separa los segmentos con CR. La vuelta conserva solo el primer nombre de pila de cada repetición. El [contrato v1.5](MAPPING.md) y su [versión JSON](mapping.json) detallan las reglas y los límites del perfil.
 
 ## Ejecución y pruebas
 
@@ -35,13 +30,11 @@ npm run ci
 
 Tras compilar, ejecuta `python3 tests/browser_smoke.py` si tienes Playwright para Python y Chromium instalados. Puedes indicar el ejecutable con `CHROMIUM_PATH`.
 
-## Alcance y comprobaciones
+## Comprobaciones
 
-El [contrato de mapeo v1.4](MAPPING.md) y su [versión JSON](mapping.json) definen los identificadores de Patient y Encounter. El patrón es `https://rufinofoz.github.io/AulaInteroperable/id/{tipo}/{slug}`. [Repositorio en GitHub](https://github.com/rufinofoz/AulaInteroperable).
+Las pruebas comparan los [ejemplos de referencia](docs/golden.md) de ingreso y alta, la [inversa A01](docs/golden-inverso.md), la ida y vuelta A03, los diagnósticos, la traza y la correspondencia entre el contrato y el código. La prueba de Chromium recorre las cuatro combinaciones sin conexión.
 
-- **126/126 pruebas superadas**. Cubren el contrato, el [ejemplo de referencia (golden)](docs/golden.md), el [golden inverso de Qwen](docs/golden-inverso.md), la ida y vuelta y casos negativos.
-- En Chromium se comprobó la transformación sin conexión. Con la red habilitada y la demo servida en local, cargar el ejemplo y transformarlo generó cero peticiones adicionales.
-- El ejemplo golden se validó sin conexión con el validador oficial HL7 7.0.10 para FHIR R4 4.0.1, sin servidor de terminología. Se obtuvieron **0 errores y 2 advertencias `dom-6`** por falta de narrativa. El resultado se limita a ese ejemplo y no acredita conformidad ni certificación.
+El ejemplo original A01 se validó sin conexión con el validador oficial HL7 7.0.10 para FHIR R4 4.0.1, sin servidor de terminología. Se obtuvieron **0 errores y 2 advertencias `dom-6`** por falta de narrativa. El resultado se limita a ese ejemplo y no acredita conformidad ni certificación.
 
 ## Aviso legal y de uso
 

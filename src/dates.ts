@@ -1,4 +1,4 @@
-// G05: validación léxica y calendárica, sin Date.parse ni zona del navegador.
+// G05: validación léxica y calendárica, sin depender de la zona del navegador.
 type DateIssue = 'DATE_INVALID' | 'DATE_ZONE_MISSING' | 'SOURCE_TIME_NO_OFFSET' | 'DOB_TIME_DROPPED';
 export type DateResult = { valid: boolean; value?: string; issue?: DateIssue };
 const yearOK = (y: number) => y >= 1 && y <= 9999;
@@ -36,11 +36,18 @@ export function birthDate(raw: string): DateResult {
   const ts=timestamp(raw);
   return ts ? {valid:true,value:ts.date,issue:'DOB_TIME_DROPPED'} : {valid:false,issue:'DATE_INVALID'};
 }
-export function admitTime(raw: string): DateResult {
+export function encounterTime(raw: string): DateResult {
   const date=raw.length===8?civil(raw):null;
   if (date) return {valid:true,value:date};
   const ts=timestamp(raw);
   if (!ts) return {valid:false,issue:'DATE_INVALID'};
   if (!ts.zone) return {valid:false,issue:'DATE_ZONE_MISSING'};
   return {valid:true,value:ts.date+'T'+ts.time+ts.zone};
+}
+
+// Ambos extremos ya han pasado el control léxico y de calendario de G05.
+export function periodIssue(start:string,end:string) {
+  const civilStart=start.length===10;
+  if(civilStart!==(end.length===10)) return 'DATE_PRECISION_MISMATCH';
+  if(civilStart ? end<start : Date.parse(end)<Date.parse(start)) return 'PERIOD_ORDER_INVALID';
 }

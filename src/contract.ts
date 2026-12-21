@@ -1,9 +1,11 @@
 import raw from '../mapping.json';
 
+export type AdtEvent = keyof typeof raw.eventProfiles;
 export type IssueCode = keyof typeof raw.issue_catalog;
 export type Severity = 'error' | 'warning';
 export interface Issue {
   code: IssueCode;
+  message?: string;
   severity: Severity;
   source: string | null;
   ruleId: string;
@@ -32,8 +34,8 @@ export interface Row {
   auditoria: string[];
 }
 export const contract = raw;
-if (contract.version !== '1.4' || contract.estado !== 'aprobado') {
-  throw new Error('Contrato no autorizado: se requiere AulaInteroperable v1.4 aprobado.');
+if (contract.version !== '1.5' || contract.schemaVersion !== contract.version || contract.estado !== 'aprobado') {
+  throw new Error('Contrato no autorizado: se requiere AulaInteroperable v1.5 aprobado.');
 }
 export const rows = contract.rows as Row[];
 export const issueCatalog = contract.issue_catalog;
@@ -50,15 +52,35 @@ export function expandPath(path: string): string {
   if (path.startsWith('E.')) return contract.target.path_aliases.E + path.slice(1);
   return path;
 }
+export function issueText(code:IssueCode,event:AdtEvent,value=''):string {
+  const values:Record<string,string>={
+    evento:event, eventoSeleccionado:event, eventoMensaje:value, valor:value,
+    estado:contract.eventProfiles[event].encounterStatus, extremo:event==='A01'?'start':'end',
+  };
+  return issueCatalog[code].replace(/\{(\w+)\}/g,(_,key)=>values[key]);
+}
+export function dispositionAllowed(code:unknown):code is string {
+  return typeof code==='string' && contract.dischargeDisposition.codes.includes(code);
+}
 export class Recorder {
+  constructor(readonly event:AdtEvent) {}
   readonly issues: Issue[] = [];
   readonly trace: Trace[] = [];
   private readonly issueKeys = new Set<string>();
-  issue(code: IssueCode, severity: Severity, source: string | null, ruleId: string): void {
+  issue(code: IssueCode, severity: Severity, source: string | null, ruleId: string, value=''): void {
+    // En alta las pérdidas habituales del ejemplo se explican en la propia traza (G09).
+    if (this.event==='A03' && (code==='ID_AUTHORITY_UNKNOWN' ||
+        (code==='FIELD_UNMAPPED' && ['M03','M04','M05','M06','P01','E01','E03'].includes(ruleId)))) return;
     const key = JSON.stringify([code, source, ruleId]);
     if (this.issueKeys.has(key)) return;
     this.issueKeys.add(key);
-    this.issues.push({ code, severity, source, ruleId });
+    const message = code==='REQUIRED_MISSING' && (ruleId==='M41'||ruleId==='E44')
+      ? params<{missing:string}>(getRow(ruleId)).missing.replace('{evento}',this.event)
+      : issueText(code,this.event,value);
+    const issue:Issue={code,severity,source,ruleId};
+    if(message!==issueCatalog[code]) issue.message=message;
+    if(code==='EVENT_SELECTION_CONFLICT') this.issues.unshift(issue);
+    else this.issues.push(issue);
   }
   add(row: Row, source: string | null, raw: string | null, state: TraceState,
       target: string | null = null, result: string | null = null, detail = ''): void {

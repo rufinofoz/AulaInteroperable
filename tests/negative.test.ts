@@ -1,6 +1,8 @@
 import { describe,it,expect } from 'vitest';
 import { parseHL7v2,MAX_BYTES,ISSUE_CATALOG } from '../src/parser';
 import { transform,authoritySlug } from '../src/transform';
+import { inverse } from '../src/inverse';
+import alta from './fixtures/inverse-a03.input.json';
 import { contract } from '../src/contract';
 import { BASE,field,variant,has } from './helpers';
 
@@ -130,11 +132,12 @@ describe('G09 pérdida, ausencias, IDs y NFD',()=>{
   });
   it('ausencias opcionales, null, repetición no admitida sin inventar ni vacíos',()=>{
     let i=BASE;
-    for(const [seg,n,val] of [['PID',7,'""'],['PID',8,''],['PID',11,''],['PV1',19,''],['PV1',44,'']] as const)i=field(i,seg,n,val);
+    for(const [seg,n,val] of [['PID',7,'""'],['PID',8,''],['PID',11,''],['PV1',19,'']] as const)i=field(i,seg,n,val);
     const r=transform(i);
     const p=r.bundle!.entry[0].resource,e=r.bundle!.entry[1].resource;
     for(const k of ['birthDate','gender','address'])expect(p).not.toHaveProperty(k);
-    expect(e).not.toHaveProperty('identifier');expect(e).not.toHaveProperty('period');
+    expect(e).not.toHaveProperty('identifier');expect(e.period).toEqual({start:'2026-12-20T10:00:00+01:00'});
+    expect(variant('PV1',44,'')).toMatchObject({bundle:null,issues:expect.arrayContaining([expect.objectContaining({code:'REQUIRED_MISSING',source:'PV1-44'})])});
     expect(has(r,'EXPLICIT_NULL','PID-7[1]')).toBe(true);
     const repeated=variant('PID',8,'M~F');
     expect(repeated.bundle!.entry[0].resource).not.toHaveProperty('gender');expect(has(repeated,'REPETITION_UNSUPPORTED')).toBe(true);
@@ -159,8 +162,10 @@ describe('G05 fechas, clase, género, estado',()=>{
     ['20261220100060+0100','DATE_INVALID'],['20261220100000+1401','DATE_INVALID'],
     ['20261220100000-0000','DATE_INVALID'],['20261220100000.1+0100','DATE_INVALID'],
   ])('admisión inválida %s: %s y sin period',(raw,code)=>{
-    const r=variant('PV1',44,raw);expect(r.bundle).not.toBeNull();expect(r.bundle!.entry[1].resource).not.toHaveProperty('period');expect(has(r,code)).toBe(true);
-    expect(r.bundle!.entry[1].resource.status).toBe('in-progress');
+    const r=variant('PV1',44,raw);
+    expect(r.bundle).toBeNull();
+    expect(r.issues).toContainEqual({code,severity:'error',ruleId:'E44',source:'PV1-44[1]'});
+    expect(r.trace.every(t=>t.target===null&&t.result===null)).toBe(true);
   });
   it.each([['1999','1999'],['199902','1999-02'],['20000229','2000-02-29'],['20000229123000-0500','2000-02-29']])('nacimiento %s: %s',(raw,expected)=>{
     const r=variant('PID',7,raw);expect(r.bundle!.entry[0].resource.birthDate).toBe(expected);
@@ -188,27 +193,45 @@ describe('G05 fechas, clase, género, estado',()=>{
     const r=variant('PV1',2,'""');expect(r.bundle).toBeNull();expect(r.issues.filter(i=>i.ruleId==='E02').map(i=>i.code)).toEqual(['EXPLICIT_NULL','REQUIRED_MISSING']);
     const rep=variant('PV1',2,'I~Z');expect(rep.bundle).toBeNull();expect(rep.issues.filter(i=>i.ruleId==='E02').map(i=>i.code)).toEqual(['REPETITION_UNSUPPORTED']);
   });
-  it.each(['20261220110000+0100','MAL','""~20261220110000','~MAL'])('PV1-45 poblado %s bloquea antes de validar repetición',raw=>{
-    const r=variant('PV1',45,raw);expect(r.bundle).toBeNull();expect(has(r,'DISCHARGE_CONFLICT','PV1-45')).toBe(true);
-    expect(r.issues.some(i=>i.ruleId==='E45'&&i.code==='REPETITION_UNSUPPORTED')).toBe(false);
-    expect(r.trace.every(t=>t.target===null&&t.result===null)).toBe(true);
+  it.each(['20261220110000+0100','MAL','""~20261220110000','~MAL'])('PV1-45 poblado %s se pierde con aviso en A01',raw=>{
+    const r=variant('PV1',45,raw);
+    expect(r.bundle!.entry[1].resource).toMatchObject({status:'in-progress',period:{start:'2026-12-20T10:00:00+01:00'}});
+    expect(r.bundle!.entry[1].resource.period).not.toHaveProperty('end');
+    expect(r.issues.filter(i=>i.ruleId==='O16').map(i=>i.code)).toEqual(['FIELD_UNMAPPED']);
+    expect(r.trace).toContainEqual(expect.objectContaining({ruleId:'O16',state:'omitted',raw:raw.split('~').at(-1),target:null,result:null}));
+    expect(has(r,'REPETITION_UNSUPPORTED')).toBe(false);
   });
   it('PV1-45 ausente explícito, sin fecha de alta',()=>{
     const r=variant('PV1',45,'""');expect(r.bundle).not.toBeNull();expect(r.bundle!.entry[1].resource.period).not.toHaveProperty('end');expect(has(r,'EXPLICIT_NULL')).toBe(true);
   });
 });
 describe('Catálogo completo',()=>{
-  it('28 códigos alcanzables con entradas sintéticas y sin códigos nuevos',()=>{
+  it('alcanza los 41 códigos con entradas sintéticas en ambas direcciones',()=>{
     const cases=[
       '',BASE+'\nBAD|1',BASE.replace('MSH|','MSH!'),field(BASE,'PID',5,'A\\B'),
       field(BASE,'PID',3,''),field(BASE,'PID',8,'F~M'),field(BASE,'MSH',12,'2.3'),field(BASE,'MSH',9,'ORU^R01'),
       field(BASE,'MSH',11,'P'),field(BASE,'EVN',1,'A03'),field(BASE,'PID',7,'""'),field(BASE,'EVN',2,'20261220100200'),
       field(BASE,'PV1',44,'20260230'),field(BASE,'PV1',44,'20261220100000'),field(BASE,'PID',7,'20000229123000'),
       field(BASE,'PID',3,'^^^DEMO-HOSP~001'),field(BASE,'PID',5,'^^^X'),
-      field(BASE,'PID',8,'X'),field(BASE,'PV1',2,'Z'),field(BASE,'PV1',2,'O'),field(BASE,'PV1',45,'MAL'),
+      field(BASE,'PID',8,'X'),field(BASE,'PV1',2,'Z'),field(BASE,'PV1',2,'O'),field(BASE,'PV1',45,'MAL'),field(BASE,'PV1',36,'home'),field(BASE,'MSH',9,'ADT^A03'),
       field(BASE,'PID',5,'Test^Name^^^No'),field(BASE,'MSH',18,'ASCII'),field(BASE,'PID',11,'^^^^^^X'),field(BASE,'PID',8,'A'),BASE
     ];
     const observed=new Set(cases.flatMap(x=>transform(x).issues.map(i=>i.code)));
+    const edits:Array<(encounter:any)=>void>=[
+      ()=>{}, e=>e.status='in-progress', e=>delete e.period, e=>delete e.period.end,
+      e=>e.period.start='2026-12-20', e=>e.period.end='2026-12-19T12:00:00Z',
+      e=>e.hospitalization.dischargeDisposition.coding.push({}),
+      e=>delete e.hospitalization, e=>e.hospitalization.dischargeDisposition.coding[0].code='TEST'
+    ];
+    for(const edit of edits){
+      const b=structuredClone(alta);
+      edit(b.entry[1].resource);
+      for(const event of ['A01','A03'] as const){
+        const result=inverse(JSON.stringify(b),{event});
+        if(result.errorCode)observed.add(result.errorCode);
+        result.warningCodes.forEach(code=>observed.add(code));
+      }
+    }
     expect([...observed].sort()).toEqual(Object.keys(ISSUE_CATALOG).sort());
   });
 });

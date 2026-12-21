@@ -33,7 +33,7 @@ try:
         ctx.route('**/*', lambda route: route.continue_() if route.request.url.startswith(url + '/') else route.abort())
         page = ctx.new_page()
         page.goto(url + '/', wait_until='networkidle')
-        assert page.title() == 'AulaInteroperable · TEST'
+        assert page.title() == 'AulaInteroperable · ADT^A01 y ADT^A03 ↔ FHIR R4 · TEST'
         initial = len(requests)
         assert page.evaluate("""async () => {
           try { await fetch('/csp-no-conectar'); return false; }
@@ -44,7 +44,7 @@ try:
         direction=page.get_by_role('combobox',name='Dirección')
         assert direction.locator('option').all_text_contents()==[
             'ADT^A01 → Bundle FHIR', 'Bundle FHIR → ADT^A01']
-        help_text=page.get_by_text('Perfil de ingreso: Patient + Encounter.',exact=True)
+        help_text=page.get_by_text('Perfil de ingreso: Patient + Encounter en curso (in-progress), con fecha/hora de ingreso y sin fecha/hora de alta.',exact=True)
         assert direction.input_value()=='forward' and help_text.is_visible()
         page.get_by_role('button', name='Transformar').click()
         page.wait_for_function("document.querySelector('#bundle').textContent.length > 10")
@@ -91,7 +91,7 @@ try:
         page.locator("#status").filter(has_text="copiado").wait_for(timeout=3000)
         assert page.evaluate('navigator.clipboard.readText()')=='\r'.join(segments)
         assert len(segments)==4 and segments[2].startswith('PID|1||000123')
-        assert page.locator('#issues li').count()==4 and 'MSH' in page.inner_text('#trace')
+        assert page.locator('#issues li').count()==5 and 'MSH' in page.inner_text('#trace')
         assert page.get_by_role('button',name='Copiar ADT').is_enabled()
         assert page.evaluate("typeof window.inverse")=='undefined'
         page.fill('#message','{')
@@ -100,11 +100,39 @@ try:
         assert 'JSON inválido' in page.inner_text('#issues')
         page.select_option('#direction','forward')
         assert page.input_value('#message')==original and not page.text_content('#issues')
+        event=page.get_by_role('combobox',name='Evento ADT')
+        assert event.locator('option').all_text_contents()==['A01 · Ingreso','A03 · Alta']
+        assert page.get_by_text('El evento lo eliges tú: AulaInteroperable no lo deduce del mensaje ni del Bundle.',exact=True).is_visible()
+        event.select_option('A03')
+        assert direction.locator('option').all_text_contents()==['ADT^A03 → Bundle FHIR','Bundle FHIR → ADT^A03']
+        assert page.inner_text('#direction-help')=='Perfil de alta: Patient + Encounter finalizado (finished), con fecha/hora de ingreso, fecha/hora de alta y disposición de alta opcional.'
+        assert page.input_value('#message')==(root/'tests/fixtures/a03.hl7').read_text().rstrip()
+        page.click('#transform')
+        alta=json.loads((root/'tests/fixtures/a03.expected.qwen.json').read_text())
+        assert json.loads(output.inner_text())==alta
+        assert 'STATUS_INFERRED' in page.inner_text('#issues') and page.locator('#issues li').count()==1
+        assert 'Perdido' in page.inner_text('#trace') and 'Inferido' in page.inner_text('#trace')
+        page.fill('#message',original)
+        page.click('#transform')
+        assert 'EVENT_SELECTION_CONFLICT' in page.inner_text('#issues') and event.input_value()=='A03'
+        assert page.is_disabled('#copy')
+        direction.select_option('inverse')
+        assert json.loads(page.input_value('#message'))==alta and not page.inner_text('#issues')
+        page.click('#transform')
+        parts=[s.split('|') for s in output.inner_text().split('\n')]
+        assert parts[0][8]=='ADT^A03^ADT_A03' and parts[0][6]==parts[1][2]
+        assert parts[3][3]=='' and parts[3][36]=='home' and parts[3][45]==parts[1][6]=='20261221120000+0100'
+        assert 'Inventado' in page.inner_text('#trace') and page.locator('#issues li').count()==3
+        event.select_option('A01')
+        assert page.is_disabled('#copy') and not page.inner_text('#trace') and help_text.is_visible()
+        page.fill('#message',json.dumps(alta))
+        page.click('#transform')
+        assert 'STATUS_CONFLICT' in page.inner_text('#issues') and event.input_value()=='A01'
         page.get_by_role('button',name='Vaciar').click()
         assert page.locator('#message').input_value()=='' and not page.locator('#bundle').inner_text()
         assert len(requests)==initial, 'Hubo solicitudes durante uso offline'
         ctx.close();browser.close()
-    print('Browser smoke: PASS — CSP, offline, selector, ADT, Bundle, 62 trazas/9 avisos, bloqueo, XSS como texto, sin persistencia ni peticiones adicionales.')
+    print('Browser smoke: PASS — CSP, offline, A01 y A03 en ambas direcciones, trazas y avisos, bloqueo, XSS como texto, sin persistencia ni peticiones adicionales.')
 finally:
     server.shutdown()
     server.server_close()

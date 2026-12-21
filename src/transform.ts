@@ -1,7 +1,7 @@
-import { contract, rows, getRow, params, Recorder, expandPath, type Issue, type IssueCode, type Row, type Trace, type TraceState } from './contract';
+import { type AdtEvent, issueText, dispositionAllowed, contract, rows, getRow, params, Recorder, expandPath, type Issue, type IssueCode, type Row, type Trace, type TraceState } from './contract';
 import { parseHL7v2, getField, isAbsent, isScalar, isPopulated, preflightField, scanExplicitNulls, validateControl,
   SEGMENTS, type SegmentName, type Field, type Repetition, type Leaf } from './parser';
-import { sourceTime, birthDate, admitTime } from './dates';
+import { sourceTime, birthDate, encounterTime, periodIssue } from './dates';
 import { uuidV5 } from './uuid';
 
 export interface Coding { system: string; code: string }
@@ -19,9 +19,10 @@ export interface Encounter {
   resourceType: 'Encounter';
   identifier?: Identifier[];
   class: Coding;
-  period?: {start:string};
+  period: {start:string;end?:string};
+  hospitalization?: {dischargeDisposition:{coding:[Coding]}};
   subject: {reference:string};
-  status: 'in-progress';
+  status: 'in-progress'|'finished';
   meta: {security:Coding[]};
 }
 export interface Bundle {
@@ -118,7 +119,8 @@ function identifier(doc:Doc,row:Row,field:Field,rec:Recorder):void {
       }
     }else{
       rec.issue('ID_AUTHORITY_UNKNOWN','warning',authSource,row.id);
-      rec.add(row,authSource,authority?.raw??null,isAbsent(authority?.raw)?'absent':'omitted');
+      rec.add(row,authSource,authority?.raw??null,isAbsent(authority?.raw)?'absent':'omitted',null,null,
+        'Autoridad ausente o desconocida. Se conserva el identificador sin system.');
     }
     extras(row,rep,used,rec);
     index++;
@@ -195,13 +197,64 @@ function dates(doc:Doc,row:Row,field:Field,rec:Recorder):void {
     rec.add(row,rep.coordinate,rep.raw,required?'error':'omitted');return;
   }
   const action=row.operacion;
-  const result=action==='source_time'?sourceTime(rep.raw):action==='birth_date'?birthDate(rep.raw):admitTime(rep.raw);
+  const occurrence=row.id==='V06';
+  const result=occurrence && rep.raw.length===8 ? encounterTime(rep.raw)
+    : action==='source_time'?sourceTime(rep.raw):action==='birth_date'?birthDate(rep.raw):encounterTime(rep.raw);
   const error=!result.valid&&row.obligacion==='R';
   if(result.issue) rec.issue(result.issue,error?'error':'warning',rep.coordinate,row.id);
+  if(occurrence) {
+    rec.add(getRow('O15'),rep.coordinate,rep.raw,'omitted',null,null,
+      (result.valid?'EVN-6 validado. ':'EVN-6 inválido. ')+'No se mapea ni sustituye a PV1-44 o PV1-45.');
+    return;
+  }
+  if(row.id==='M41' && result.value){
+    const start=(doc as unknown as Bundle).entry?.[1]?.resource.period?.start;
+    const issue=start && periodIssue(start,result.value);
+    if(issue) {
+      rec.issue(issue,'error',rep.coordinate,row.id);
+      rec.add(row,rep.coordinate,rep.raw,'error',null,null,issueText(issue,rec.event));
+      return;
+    }
+  }
   if(result.valid&&result.value!==undefined) emit(doc,rec,row,rep.coordinate,rep.raw,row.ruta_fhir[0],result.value);
   else rec.add(row,rep.coordinate,rep.raw,error?'error':'omitted');
 }
+function disposition(doc:Doc,row:Row,field:Field,rec:Recorder):void {
+  const {raw,coordinate}=field.repetitions[0];
+  const forbidden=contract.eventProfiles[rec.event].dischargeDisposition==='forbidden';
+  scanExplicitNulls(field,row,rec);
+  if(forbidden){
+    if(field.repetitions.some(isPopulated)){
+      rec.issue('DISCHARGE_DISPOSITION_CONFLICT','error',field.coordinate,row.id);
+      rec.add(row,field.coordinate,field.raw,'error');
+    }
+    return;
+  }
+  if(field.repetitions.length>1){
+    rec.issue('REPETITION_UNSUPPORTED','warning',field.coordinate,row.id);
+    rec.add(row,field.coordinate,field.raw,'omitted');
+  } else if(!dispositionAllowed(raw)){
+    const missing=isAbsent(raw);
+    const code=missing?'DISCHARGE_DISPOSITION_MISSING':'DISCHARGE_DISPOSITION_UNMAPPED';
+    rec.issue(code,'warning',coordinate,row.id,raw??'');
+    rec.add(row,coordinate,raw,missing?'absent':'omitted',null,null,issueText(code,rec.event,raw??''));
+  } else {
+    emit(doc,rec,row,coordinate,raw,row.ruta_fhir[0],contract.dischargeDisposition.system,'derived');
+    emit(doc,rec,row,coordinate,raw,row.ruta_fhir[1],raw);
+  }
+}
 function processField(doc:Doc,row:Row,field:Field,rec:Recorder):void {
+  if(row.operacion==='disposition') return disposition(doc,row,field,rec);
+  if(row.operacion==='by_event'){
+    const selected=getRow(params<Record<AdtEvent,string>>(row)[rec.event]);
+    if(selected.operacion==='omit'){
+      scanExplicitNulls(field,row,rec);
+      if(field.repetitions.some(isPopulated)) exclude(selected,field,rec);
+      else rec.add(row,field.repetitions[0].coordinate,field.raw,'absent');
+      return;
+    }
+    row=selected;
+  }
   if(!preflightField(field,row,rec)) return;
   switch(row.operacion){
     case 'exclude': exclude(row,field,rec);break;
@@ -212,12 +265,11 @@ function processField(doc:Doc,row:Row,field:Field,rec:Recorder):void {
         rec.add(row,field.repetitions[0].coordinate,field.raw,'omitted');
       } else validateControl(field,row,rec); break;
     }
-    case 'source_time':case 'birth_date':case 'admit_time':dates(doc,row,field,rec);break;
+    case 'source_time':case 'birth_date':case 'encounter_time':dates(doc,row,field,rec);break;
     case 'identifier_array':case 'identifier_single':identifier(doc,row,field,rec);break;
     case 'name_array':names(doc,row,field,rec);break;
     case 'address_array':addresses(doc,row,field,rec);break;
     case 'code_map':case 'class_map':mappedCode(doc,row,field,rec);break;
-    case 'must_be_absent':rec.add(row,field.repetitions[0].coordinate,field.raw,'absent');break;
     default:throw new Error('Operación no implementada: '+row.operacion);
   }
 }
@@ -233,19 +285,27 @@ function derive(doc:Doc, normalized:string, rec:Recorder):void {
   constants(root);
   uuidRow.ruta_fhir.forEach((p,i)=>emit(doc,rec,uuidRow,null,null,p,urls[i],'derived'));
   emit(doc,rec,ref,null,null,ref.ruta_fhir[0],urls[0],'derived');
-  const sp=params<{value:string;warning:IssueCode}>(status);
-  emit(doc,rec,status,null,null,status.ruta_fhir[0],sp.value,'derived');
+  const sp=params<{warning:IssueCode}>(status);
+  const state=contract.eventProfiles[rec.event].encounterStatus;
+  writePath(doc,status.ruta_fhir[0],state);
+  rec.add(status,null,null,'derived',status.ruta_fhir[0],state,issueText(sp.warning,rec.event));
   rec.issue(sp.warning,'warning',null,status.id);
   constants(label);
 }
-export function transform(input:string):TransformResult{
+export function transform(input:string,event:AdtEvent='A01'):TransformResult{
   const parsed=parseHL7v2(input);
   if(!parsed.ok)return {bundle:null,trace:parsed.trace,issues:parsed.issues};
-  const rec=new Recorder(), doc:Doc={};
+  if(!Object.hasOwn(contract.eventProfiles,event)){
+    const row=getRow('M09');
+    return {bundle:null,issues:[{code:'UNSUPPORTED_EVENT',severity:'error',source:'Selector',ruleId:row.id}],
+      trace:[{ruleId:row.id,source:'Selector',raw:event,target:null,result:null,state:'error',reason:contract.issue_catalog.UNSUPPORTED_EVENT}]};
+  }
+  const rec=new Recorder(event), doc:Doc={};
   const message=parsed.message;
   const seen=new Set<string>();
   for(const row of rows){
-    if(row.id==='X00'||row.obligacion==='D') continue;
+    // E45 selecciona M41/O16. V06 valida antes de registrar O15.
+    if(row.id==='X00'||row.obligacion==='D'||row.id==='M41'||row.operacion==='omit') continue;
     const m=/^(MSH|EVN|PID|PV1)-([0-9]+)$/.exec(row.campo_v2);
     if(!m) throw new Error('Fuente de contrato inválida '+row.campo_v2);
     const field=getField(message,m[1] as SegmentName,Number(m[2]));

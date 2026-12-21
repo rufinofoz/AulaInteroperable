@@ -13,10 +13,10 @@ function run(edit:(p:any,e:any,b:any)=>void){
   edit(b.entry[0].resource,b.entry[1].resource,b);
   return inverse(JSON.stringify(b),options);
 }
-it('golden cerrado de Qwen y cuatro avisos',()=>{
+it('golden de ingreso y cinco avisos',()=>{
   const r=inverse(JSON.stringify(example),options);
   expect(r.adt).toBe(golden);
-  expect(r.warnings).toEqual([expect.stringMatching(/MSH.*TEST/),expect.stringMatching(/EVN.*period.start/),
+  expect(r.warnings).toEqual([expect.stringMatching(/MSH.*TEST/),expect.stringMatching(/EVN-2.*hora de transformación/),expect.stringMatching(/EVN-6.*period.start/),
     expect.stringMatching(/EXT-FICT-9.*SIN-CATALOGO/),expect.stringMatching(/unknown.*U/)]);
   expect(r.trace[0]).toMatchObject({state:'derived',target:'MSH'});
 });
