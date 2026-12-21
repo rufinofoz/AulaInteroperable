@@ -1,32 +1,32 @@
 [
   {
     "path": "$.meta.security[0].system",
-    "qwen_literal": "[http://terminology.hl7.org/CodeSystem/v3-ActReason](http://terminology.hl7.org/CodeSystem/v3-ActReason)",
+    "valor_literal": "[http://terminology.hl7.org/CodeSystem/v3-ActReason](http://terminology.hl7.org/CodeSystem/v3-ActReason)",
     "uri_normalizado": "http://terminology.hl7.org/CodeSystem/v3-ActReason"
   },
   {
     "path": "$.entry[0].resource.meta.security[0].system",
-    "qwen_literal": "[http://terminology.hl7.org/CodeSystem/v3-ActReason](http://terminology.hl7.org/CodeSystem/v3-ActReason)",
+    "valor_literal": "[http://terminology.hl7.org/CodeSystem/v3-ActReason](http://terminology.hl7.org/CodeSystem/v3-ActReason)",
     "uri_normalizado": "http://terminology.hl7.org/CodeSystem/v3-ActReason"
   },
   {
     "path": "$.entry[0].resource.identifier[0].system",
-    "qwen_literal": "[https://rufinofoz.github.io/AulaInteroperable/id/patient/demo-hosp](https://rufinofoz.github.io/AulaInteroperable/id/patient/demo-hosp)",
+    "valor_literal": "[https://rufinofoz.github.io/AulaInteroperable/id/patient/demo-hosp](https://rufinofoz.github.io/AulaInteroperable/id/patient/demo-hosp)",
     "uri_normalizado": "https://rufinofoz.github.io/AulaInteroperable/id/patient/demo-hosp"
   },
   {
     "path": "$.entry[1].resource.meta.security[0].system",
-    "qwen_literal": "[http://terminology.hl7.org/CodeSystem/v3-ActReason](http://terminology.hl7.org/CodeSystem/v3-ActReason)",
+    "valor_literal": "[http://terminology.hl7.org/CodeSystem/v3-ActReason](http://terminology.hl7.org/CodeSystem/v3-ActReason)",
     "uri_normalizado": "http://terminology.hl7.org/CodeSystem/v3-ActReason"
   },
   {
     "path": "$.entry[1].resource.class.system",
-    "qwen_literal": "[http://terminology.hl7.org/CodeSystem/v3-ActCode](http://terminology.hl7.org/CodeSystem/v3-ActCode)",
+    "valor_literal": "[http://terminology.hl7.org/CodeSystem/v3-ActCode](http://terminology.hl7.org/CodeSystem/v3-ActCode)",
     "uri_normalizado": "http://terminology.hl7.org/CodeSystem/v3-ActCode"
   },
   {
     "path": "$.entry[1].resource.identifier[0].system",
-    "qwen_literal": "[https://rufinofoz.github.io/AulaInteroperable/id/encounter/demo-hosp](https://rufinofoz.github.io/AulaInteroperable/id/encounter/demo-hosp)",
+    "valor_literal": "[https://rufinofoz.github.io/AulaInteroperable/id/encounter/demo-hosp](https://rufinofoz.github.io/AulaInteroperable/id/encounter/demo-hosp)",
     "uri_normalizado": "https://rufinofoz.github.io/AulaInteroperable/id/encounter/demo-hosp"
   }
 ]

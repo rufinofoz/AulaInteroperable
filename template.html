@@ -4,13 +4,14 @@
   <meta charset="utf-8">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'none'; img-src 'none'; font-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; worker-src 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Laboratorio TEST de ingreso ADT^A01 y alta ADT^A03 entre HL7 v2.5.1 y Bundle FHIR R4. Ejemplos sintéticos con Patient y Encounter.">
-  <title>AulaInteroperable · ADT^A01 y ADT^A03 ↔ FHIR R4 · TEST</title>
+  <meta name="description" content="Laboratorio TEST de HL7 v2.5.1 y FHIR R4. Ingreso A01 y alta A03 en ambas direcciones. Actualización demográfica A08 solo desde Bundle FHIR hacia HL7.">
+  <title>AulaInteroperable · ADT^A01 y ADT^A03 ↔ FHIR R4 · FHIR R4 → ADT^A08 demográfico · TEST</title>
   <link rel="stylesheet" href="/src/style.css">
 </head>
 <body>
   <main>
-    <h1>AulaInteroperable · Ingreso A01 y alta A03 · TEST</h1>
+    <h1>AulaInteroperable · TEST</h1>
+    <p class="scope">Ingreso A01 y alta A03 en ambas direcciones entre HL7 v2.5.1 y FHIR R4. Actualización demográfica A08 solo de FHIR a HL7.</p>
     <p class="notice"><strong>Solo datos inventados.</strong> No introducir datos personales ni clínicos reales. Laboratorio educativo; no es un sistema sanitario ni anonimiza datos.</p>
     <div class="selectors">
       <div>
@@ -18,6 +19,7 @@
         <select id="event" aria-describedby="event-note direction-help">
           <option value="A01">A01 · Ingreso</option>
           <option value="A03">A03 · Alta</option>
+          <option value="A08">A08 · Actualización demográfica</option>
         </select>
       </div>
       <div>

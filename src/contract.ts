@@ -34,8 +34,8 @@ export interface Row {
   auditoria: string[];
 }
 export const contract = raw;
-if (contract.version !== '1.5' || contract.schemaVersion !== contract.version || contract.estado !== 'aprobado') {
-  throw new Error('Contrato no autorizado: se requiere AulaInteroperable v1.5 aprobado.');
+if (contract.version !== '1.6' || contract.schemaVersion !== contract.version || contract.estado !== 'aprobado') {
+  throw new Error('Contrato no autorizado: se requiere AulaInteroperable v1.6 aprobado.');
 }
 export const rows = contract.rows as Row[];
 export const issueCatalog = contract.issue_catalog;
@@ -53,6 +53,8 @@ export function expandPath(path: string): string {
   return path;
 }
 export function issueText(code:IssueCode,event:AdtEvent,value=''):string {
+  if(event==='A08' && (code==='PERIOD_END_FORBIDDEN' || code==='DISCHARGE_DISPOSITION_CONFLICT' || code==='UNSUPPORTED_EVENT'))
+    return contract.inverse.a08.messages[code];
   const values:Record<string,string>={
     evento:event, eventoSeleccionado:event, eventoMensaje:value, valor:value,
     estado:contract.eventProfiles[event].encounterStatus, extremo:event==='A01'?'start':'end',

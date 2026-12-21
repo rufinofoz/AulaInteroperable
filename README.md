@@ -1,8 +1,17 @@
-# AulaInteroperable · Ingreso A01 y alta A03
+# AulaInteroperable · Ingreso A01, alta A03 y actualización demográfica A08
 
 [Probar la demo](https://rufinofoz.github.io/AulaInteroperable/)
 
-Laboratorio de Formación Profesional para explorar **ADT^A01 (ingreso)** y **ADT^A03 (alta)** de HL7® v2.5.1 en ambas direcciones con FHIR® R4 v4.0.1. Cada ejercicio usa un mensaje y un Bundle JSON de tipo `collection` con un `Patient` y un `Encounter`. La traza muestra el origen de cada valor y las pérdidas de información.
+Laboratorio de Formación Profesional para explorar **ADT^A01 (ingreso)** y **ADT^A03 (alta)** de HL7® v2.5.1 en ambas direcciones con FHIR® R4 v4.0.1. **ADT^A08** se limita a la actualización demográfica en dirección **Bundle FHIR R4 → HL7 v2.5.1**. Cada ejercicio usa un mensaje y un Bundle JSON de tipo `collection` con un `Patient` y un `Encounter`. La traza muestra el origen de cada valor y las pérdidas de información.
+
+## Actualiza los datos del paciente
+
+1. Elige **A08 · Actualización demográfica**. La dirección queda fijada a **Bundle FHIR → ADT^A08** y se carga un [ejemplo sintético](src/example-inverse-a08.json).
+2. Pulsa **Transformar**. El PID muestra todos los datos del perfil en ese momento, sin calcular diferencias. Compara los nombres de PID-5 y la dirección de PID-11 con el Bundle. La traza identifica los datos que se pierden.
+3. Busca `ADT^A08^ADT_A01` en MSH-9. El mensaje conserva el contexto del episodio en curso en PV1. La fecha de ingreso va en PV1-44. EVN-2 comparte el reloj de MSH-7 y EVN-6 se omite porque se desconoce cuándo cambiaron los datos.
+4. Prueba a cambiar el estado a `finished` o a añadir una fecha de alta. El laboratorio rechaza los cambios de episodio. Tampoco transmite la ubicación en PV1-3.
+
+El capítulo 3 de HL7 v2.5.1 contempla A08 para actualizar información del paciente con la estructura ADT_A01. Aquí se usan únicamente MSH, EVN, PID y PV1 en un perfil docente de demografía. El alcance se limita a los ejercicios descritos y excluye el uso clínico. [Definición versionada de ADT^A08 en Caristix, HL7 v2.5.1, consultada el 2026-12-21](https://hl7-definition.caristix.com/v2/hl7v2.5.1/TriggerEvents/ADT_A08).
 
 ## Sigue un alta sintética
 
@@ -13,7 +22,7 @@ Laboratorio de Formación Profesional para explorar **ADT^A01 (ingreso)** y **AD
 
 El evento lo eliges tú: AulaInteroperable no lo deduce del mensaje ni del Bundle. El perfil A01 exige un encuentro en curso con ingreso, sin alta ni disposición. A03 exige un encuentro finalizado con ingreso y alta de la misma precisión. La disposición es opcional. Se admiten fechas completas o instantes con segundos y zona explícita. Cada transformación es independiente.
 
-El ejercicio usa `MSH-11=T` y la marca HTEST en el Bundle y en ambos recursos. **Copiar ADT** separa los segmentos con CR. La vuelta conserva solo el primer nombre de pila de cada repetición. El [contrato v1.5](MAPPING.md) y su [versión JSON](mapping.json) detallan las reglas y los límites del perfil.
+El ejercicio usa `MSH-11=T` y la marca HTEST en el Bundle y en ambos recursos. **Copiar ADT** separa los segmentos con CR. La vuelta conserva solo el primer nombre de pila de cada repetición. El [contrato v1.6](MAPPING.md) y su [versión JSON](mapping.json) detallan las reglas y los límites del perfil.
 
 ## Ejecución y pruebas
 
@@ -32,7 +41,7 @@ Tras compilar, ejecuta `python3 tests/browser_smoke.py` si tienes Playwright par
 
 ## Comprobaciones
 
-Las pruebas comparan los [ejemplos de referencia](docs/golden.md) de ingreso y alta, la [inversa A01](docs/golden-inverso.md), la ida y vuelta A03, los diagnósticos, la traza y la correspondencia entre el contrato y el código. La prueba de Chromium recorre las cuatro combinaciones sin conexión.
+Las pruebas comparan los [ejemplos de referencia](docs/golden.md) de ingreso y alta, la [inversa A01](docs/golden-inverso.md), la ida y vuelta A03, los diagnósticos, la traza y la correspondencia entre el contrato y el código. Para A08 se comprueban el [resultado de referencia](tests/fixtures/inverse-a08.expected.json), la dirección única, las pérdidas y la precedencia de errores. Chromium recorre las cinco combinaciones sin conexión en escritorio y en móvil de 390 × 844.
 
 El ejemplo original A01 se validó sin conexión con el validador oficial HL7 7.0.10 para FHIR R4 4.0.1, sin servidor de terminología. Se obtuvieron **0 errores y 2 advertencias `dom-6`** por falta de narrativa. El resultado se limita a ese ejemplo y no acredita conformidad ni certificación.
 

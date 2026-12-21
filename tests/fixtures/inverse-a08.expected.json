@@ -1,0 +1,24 @@
+{
+  "adt": "MSH|^~\\&|AulaInteroperable|TEST|||20261221183000+0000||ADT^A08^ADT_A01|GOLDEN-A08-001|T|2.5.1\rEVN|A08|20261221183000+0000\rPID|1||000123^^^DEMO-HOSP^MR~EXT-FICT-9^^^SIN-CATALOGO^MR||NADIE^EJEMPLO~SIN^IDENTIDAD||200104|U|||VIA IMAGINARIA 0^^VILLA ACTUALIZADA\rPV1|1|I|||||||||||||||||V-DEMO-0001^^^DEMO-HOSP^VN|||||||||||||||||||||||||20261220100000+0100",
+  "warningCodes": [
+    "MSH_INVENTED",
+    "RECORDED_TIME_INVENTED",
+    "EVENT_TIME_OMITTED",
+    "A08_DEMOGRAPHIC_ONLY"
+  ],
+  "warnings": [
+    "Patient.identifier[1] · EXT-FICT-9 sin system → SIN-CATALOGO.",
+    "Patient.gender unknown → U."
+  ],
+  "losses": [
+    "Patient.name[0].given[1]",
+    "Patient.address[0].line[1]",
+    "Patient.address[0].state",
+    "Patient.address[0].postalCode",
+    "Patient.address[0].country",
+    "Patient.address[1]",
+    "Patient.telecom",
+    "Encounter.location",
+    "Encounter.identifier[1]"
+  ]
+}

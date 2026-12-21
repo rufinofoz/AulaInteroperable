@@ -236,41 +236,41 @@
     {
       "ruleId": "P05",
       "source": "PID-5[1].1",
-      "raw": "NubeInventada",
+      "raw": "APELLIDO-TEST",
       "target": "$.entry[0].resource.name[0].family",
-      "result": "NubeInventada",
+      "result": "APELLIDO-TEST",
       "state": "mapped"
     },
     {
       "ruleId": "P05",
       "source": "PID-5[1].2",
-      "raw": "LinaFicticia",
+      "raw": "DATO-A",
       "target": "$.entry[0].resource.name[0].given[0]",
-      "result": "LinaFicticia",
+      "result": "DATO-A",
       "state": "mapped"
     },
     {
       "ruleId": "P05",
       "source": "PID-5[1].3",
-      "raw": "Mar",
+      "raw": "DATO-B",
       "target": "$.entry[0].resource.name[0].given[1]",
-      "result": "Mar",
+      "result": "DATO-B",
       "state": "mapped"
     },
     {
       "ruleId": "P05",
       "source": "PID-5[2].1",
-      "raw": "NubeInventada",
+      "raw": "APELLIDO-TEST",
       "target": "$.entry[0].resource.name[1].family",
-      "result": "NubeInventada",
+      "result": "APELLIDO-TEST",
       "state": "mapped"
     },
     {
       "ruleId": "P05",
       "source": "PID-5[2].2",
-      "raw": "Lina",
+      "raw": "DATO-C",
       "target": "$.entry[0].resource.name[1].given[0]",
-      "result": "Lina",
+      "result": "DATO-C",
       "state": "mapped"
     },
     {
@@ -478,7 +478,7 @@
       "source": null,
       "raw": null,
       "target": "$.entry[0].fullUrl",
-      "result": "urn:uuid:c67edc44-ae28-5806-bf1e-c285b9d28395",
+      "result": "urn:uuid:24c325c1-d8e8-5376-9cb0-b884e1a9cfb9",
       "state": "derived"
     },
     {
@@ -486,7 +486,7 @@
       "source": null,
       "raw": null,
       "target": "$.entry[1].fullUrl",
-      "result": "urn:uuid:e2b2cfcc-6ec5-5395-8eeb-32263d0fd71c",
+      "result": "urn:uuid:66902ea6-a0fe-5153-a0a9-759ec8e4d9fc",
       "state": "derived"
     },
     {
@@ -494,7 +494,7 @@
       "source": null,
       "raw": null,
       "target": "$.entry[1].resource.subject.reference",
-      "result": "urn:uuid:c67edc44-ae28-5806-bf1e-c285b9d28395",
+      "result": "urn:uuid:24c325c1-d8e8-5376-9cb0-b884e1a9cfb9",
       "state": "derived"
     },
     {

@@ -4,17 +4,17 @@ import { contract,getRow,params } from '../src/contract';
 import { transform } from '../src/transform';
 import { uuidV5,sha1 } from '../src/uuid';
 import { BASE,expectedUuid } from './helpers';
-import qwen from './fixtures/base.expected.qwen.json';
+import expectedBundle from './fixtures/base.expected.json';
 import diagnostics from './fixtures/base.expected.diagnostics.json';
-import formattingDifferences from './fixtures/qwen.format-differences.json';
+import formattingDifferences from './fixtures/base.format-differences.json';
 
 function referenceIds() {
   const p=params<{namespace:string;name_prefixes:string[]}>(getRow('D02'));
   const normalized=BASE.replaceAll('\n','\r');
   return p.name_prefixes.map(prefix=>expectedUuid(p.namespace,prefix+normalized));
 }
-function qwenLiteralResolved() : unknown {
-  const raw=readFileSync(new URL('./fixtures/base.expected.qwen.original.txt',import.meta.url),'utf8');
+function resolveLiteral() : unknown {
+  const raw=readFileSync(new URL('./fixtures/base.expected.original.txt',import.meta.url),'utf8');
   const ids=referenceIds();
   expect(raw.split('\\<G03_UUID_PATIENT>').length-1).toBe(2);
   expect(raw.split('\\<G03_UUID_ENCOUNTER>').length-1).toBe(1);
@@ -22,7 +22,7 @@ function qwenLiteralResolved() : unknown {
   // se conservan aquí para una comparación literal independiente.
   return JSON.parse(raw.replaceAll('\\<G03_UUID_PATIENT>',ids[0]).replaceAll('\\<G03_UUID_ENCOUNTER>',ids[1]));
 }
-type Difference = {path:string;qwen_literal:unknown;uri_normalizado:unknown};
+type Difference = {path:string;valor_literal:unknown;uri_normalizado:unknown};
 function diff(a:unknown,b:unknown,path='$'):Difference[] {
   if(Object.is(a,b))return [];
   if(Array.isArray(a)&&Array.isArray(b)&&a.length===b.length)
@@ -31,42 +31,42 @@ function diff(a:unknown,b:unknown,path='$'):Difference[] {
     const o=a as Record<string,unknown>,p=b as Record<string,unknown>;
     return [...new Set([...Object.keys(o),...Object.keys(p)])].flatMap(k=>diff(o[k],p[k],path+'.'+k));
   }
-  return [{path,qwen_literal:a,uri_normalizado:b}];
+  return [{path,valor_literal:a,uri_normalizado:b}];
 }
 
-describe('Golden aprobado de Qwen (Bundle) + diagnóstico independiente del constructor',()=>{
+describe('Bundle y diagnóstico de referencia de ingreso',()=>{
   it('coincide con la entrada aprobada, línea por línea',()=>{
     expect(readFileSync(new URL('./fixtures/base.hl7',import.meta.url),'utf8').trimEnd()).toBe(BASE);
     expect(BASE.split('\n')[3].split('|')[19]).toBe(contract.example_input.verified_positions['PV1-19']);
     expect(BASE.split('\n')[3].split('|')[44]).toBe(contract.example_input.verified_positions['PV1-44']);
   });
-  it('calcula UUID v5 mediante referencia Node independiente y verifica los UUID concretos del golden Qwen',()=>{
+  it('calcula UUID v5 mediante referencia Node independiente y verifica los UUID concretos del ejemplo de referencia',()=>{
     const p=params<{namespace:string;name_prefixes:string[]}>(getRow('D02'));
     const normalized=BASE.replaceAll('\n','\r');
     const expected=referenceIds();
-    expect(expected).toEqual(['c67edc44-ae28-5806-bf1e-c285b9d28395','e2b2cfcc-6ec5-5395-8eeb-32263d0fd71c']);
+    expect(expected).toEqual(['24c325c1-d8e8-5376-9cb0-b884e1a9cfb9','66902ea6-a0fe-5153-a0a9-759ec8e4d9fc']);
     expect(uuidV5(p.namespace,p.name_prefixes[0]+normalized)).toBe(expected[0]);
     expect(uuidV5(p.namespace,p.name_prefixes[1]+normalized)).toBe(expected[1]);
     expect(expected[0]).not.toBe(expected[1]);
     expect([...sha1(new TextEncoder().encode('abc'))].map(x=>x.toString(16).padStart(2,'0')).join('')).toBe('a9993e364706816aba3e25717850c26c9cd0d89d');
-    expect(qwen.entry[0].fullUrl).toBe('urn:uuid:'+expected[0]);
-    expect(qwen.entry[1].fullUrl).toBe('urn:uuid:'+expected[1]);
-    expect(qwen.entry[1].resource.subject?.reference).toBe('urn:uuid:'+expected[0]);
-    expect(JSON.stringify(qwen)+JSON.stringify(diagnostics)).not.toContain('<G03_UUID_');
+    expect(expectedBundle.entry[0].fullUrl).toBe('urn:uuid:'+expected[0]);
+    expect(expectedBundle.entry[1].fullUrl).toBe('urn:uuid:'+expected[1]);
+    expect(expectedBundle.entry[1].resource.subject?.reference).toBe('urn:uuid:'+expected[0]);
+    expect(JSON.stringify(expectedBundle)+JSON.stringify(diagnostics)).not.toContain('<G03_UUID_');
   });
   it('detecta y exige exactamente las seis diferencias literales Markdown, sin ocultar otras',()=>{
-    const literal=qwenLiteralResolved();
+    const literal=resolveLiteral();
     const actual=transform(BASE).bundle;
     expect(formattingDifferences).toHaveLength(6);
-    // El manifiesto de diferencias se generó SOLO del original de Qwen,
+    // El manifiesto de diferencias se generó del documento de referencia,
     // retirando envoltorios [URL](URL) cuando texto y destino son iguales.
-    expect(diff(literal,qwen)).toEqual(formattingDifferences);
+    expect(diff(literal,expectedBundle)).toEqual(formattingDifferences);
     expect(diff(literal,actual)).toEqual(formattingDifferences);
-    expect(diff(qwen,actual)).toEqual([]);
+    expect(diff(expectedBundle,actual)).toEqual([]);
   });
-  it('compara Bundle de Qwen y las 62 trazas/9 avisos conservados (no generados por Qwen)',()=>{
+  it('compara el Bundle con las 62 trazas y los 9 avisos de ingreso',()=>{
     const actual=transform(BASE);
-    expect(actual.bundle).toEqual(qwen);
+    expect(actual.bundle).toEqual(expectedBundle);
     expect(actual.issues).toEqual(diagnostics.issues);
     expect(actual.trace.map(({reason,...t})=>t)).toEqual(diagnostics.trace);
     expect(actual.trace).toHaveLength(62);

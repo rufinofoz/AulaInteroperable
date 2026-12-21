@@ -1,4 +1,4 @@
-// Parser acotado al contrato AulaInteroperable v1.5. No contiene un diccionario HL7.
+// Parser acotado al contrato AulaInteroperable v1.6. No contiene un diccionario HL7.
 import { contract, type Issue, type IssueCode, type Row, type Trace, Recorder, params } from './contract';
 export type SegmentName = 'MSH' | 'EVN' | 'PID' | 'PV1';
 export const SEGMENTS = contract.source_profile.segments as SegmentName[];
@@ -146,7 +146,7 @@ export function validateControl(field: Field, row: Row, rec: Recorder): boolean 
     const r = (n: string) => rep.components[Number(n)-1]?.raw;
     if (Object.keys(p.required_components).some(n => isAbsent(r(n)))) return fail('REQUIRED_MISSING', field.coordinate);
     const trigger = r('2')!;
-    if (r('1')==='ADT' && Object.hasOwn(contract.eventProfiles,trigger) && trigger!==rec.event)
+    if (r('1')==='ADT' && contract.source_profile.events.includes('ADT^'+trigger) && trigger!==rec.event)
       return fail('EVENT_SELECTION_CONFLICT',rep.coordinate,trigger);
     const expected=(pattern:string)=>pattern.replace('{evento}',rec.event);
     if (Object.entries(p.required_components).some(([n,v]) => r(n) !== expected(v)) ||

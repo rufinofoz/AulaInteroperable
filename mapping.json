@@ -1,5 +1,5 @@
 {
-  "schemaVersion": "1.5",
+  "schemaVersion": "1.6",
   "eventProfiles": {
     "A01": {
       "encounterStatus": "in-progress",
@@ -12,6 +12,16 @@
       "periodStart": "required",
       "periodEnd": "required",
       "dischargeDisposition": "optional"
+    },
+    "A08": {
+      "encounterStatus": "in-progress",
+      "periodStart": "required",
+      "periodEnd": "forbidden",
+      "dischargeDisposition": "forbidden",
+      "direction": "inverse",
+      "messageStructure": "ADT_A01",
+      "scope": "demographic",
+      "eventTime": "omitted"
     }
   },
   "dischargeDisposition": {
@@ -30,10 +40,10 @@
       "oth"
     ]
   },
-  "version": "1.5",
+  "version": "1.6",
   "revision": {
     "fecha": "2026-12-21",
-    "nota": "Se añade el alta ADT^A03 en ambas direcciones. El alumno elige un perfil por evento con validación por estado."
+    "nota": "El alumno elige entre ingreso A01 y alta A03 en ambas direcciones o actualización demográfica A08 solo desde un Bundle FHIR R4 hacia HL7 v2.5.1."
   },
   "estado": "aprobado",
   "source_profile": {
@@ -155,6 +165,11 @@
       "id": "G12",
       "title": "Selección y orden de validación",
       "rule": "El evento lo declara el alumno. No se deduce del contenido ni se generan secuencias. Tras comprobar la estructura, aplicar en este orden los controles que correspondan a la dirección elegida. EVENT_SELECTION_CONFLICT → STATUS_CONFLICT → PERIOD_START_REQUIRED → PERIOD_END_REQUIRED o PERIOD_END_FORBIDDEN → DATE_PRECISION_MISMATCH → PERIOD_ORDER_INVALID → DISCHARGE_DISPOSITION_CONFLICT → DISCHARGE_DISPOSITION_AMBIGUOUS. En HL7 las ausencias de PV1-44 y PV1-45 obligatorios usan REQUIRED_MISSING. Validar formato antes de comparar. En A01 un Bundle finished con end falla por estado, mientras que in-progress con end falla por fin prohibido."
+    },
+    {
+      "id": "G13",
+      "title": "Actualización demográfica A08",
+      "rule": "Solo se permite Bundle FHIR R4 → ADT^A08 con estructura ADT_A01. El PID representa los datos demográficos completos admitidos por el perfil, sin cálculo de diferencias. PV1 identifica el episodio en curso y no lo modifica. La entrada HL7 A08 o su selección en esa dirección bloquean con UNSUPPORTED_EVENT."
     }
   ],
   "issue_catalog": {
@@ -198,7 +213,9 @@
     "DISCHARGE_DISPOSITION_UNMAPPED": "La disposición de alta «{valor}» queda fuera del perfil cerrado y no se transforma.",
     "MSH_INVENTED": "MSH se ha generado para el laboratorio en modo TEST; no procede del Bundle.",
     "RECORDED_TIME_INVENTED": "EVN-2 se ha generado con la hora de transformación; el Bundle no contiene la hora de registro del evento.",
-    "EVENT_TIME_INFERRED": "EVN-6 se ha inferido de Encounter.period.{extremo}; el Bundle describe el periodo, no demuestra cuándo se emitió el evento."
+    "EVENT_TIME_INFERRED": "EVN-6 se ha inferido de Encounter.period.{extremo}; el Bundle describe el periodo, no demuestra cuándo se emitió el evento.",
+    "EVENT_TIME_OMITTED": "Se omite EVN-6 porque se desconoce la hora de actualización demográfica. El inicio del episodio no indica cuándo se actualizaron los datos.",
+    "A08_DEMOGRAPHIC_ONLY": "A08 actualiza solo la demografía del paciente (PID). PV1 aporta contexto y no modifica el episodio ni la ubicación."
   },
   "rows": [
     {
@@ -1130,12 +1147,16 @@
     {
       "title": "FHIR R4 v4.0.1 · Sistema de códigos de disposición de alta",
       "url": "https://hl7.org/fhir/R4/codesystem-encounter-discharge-disposition.html"
+    },
+    {
+      "title": "HL7 v2.5.1 · Capítulo 3, ADT^A08 y estructura ADT_A01 · Caristix, consulta del 2026-12-21",
+      "url": "https://hl7-definition.caristix.com/v2/hl7v2.5.1/TriggerEvents/ADT_A08"
     }
   ],
   "example_input": {
     "id": "a01-sintetico-01",
     "description": "TEST con datos sintéticos. Ingreso con dos identificadores, dos nombres, nacimiento parcial y una autoridad sin catálogo.",
-    "message_lf": "MSH|^~\\&|AULAINTEROPERABLE-TEST|DEMO-HOSP|RECEPTOR-TEST|CENTRO-DESTINO|20261220100300+0100||ADT^A01^ADT_A01|MSG-TEST-001|T|2.5.1\nEVN|A01|20261220100200+0100\nPID|1||000123^^^DEMO-HOSP~EXT-FICT-9^^^SIN-CATALOGO||NubeInventada^LinaFicticia^Mar~NubeInventada^Lina||200104|U|||Via Imaginaria 0^^Villa Inventada\nPV1|1|I|SALA-FICCION^CAM-0||||||||||||||||V-DEMO-0001^^^DEMO-HOSP|||||||||||||||||||||||||20261220100000+0100",
+    "message_lf": "MSH|^~\\&|AULAINTEROPERABLE-TEST|DEMO-HOSP|RECEPTOR-TEST|CENTRO-DESTINO|20261220100300+0100||ADT^A01^ADT_A01|MSG-TEST-001|T|2.5.1\nEVN|A01|20261220100200+0100\nPID|1||000123^^^DEMO-HOSP~EXT-FICT-9^^^SIN-CATALOGO||APELLIDO-TEST^DATO-A^DATO-B~APELLIDO-TEST^DATO-C||200104|U|||Via Imaginaria 0^^Villa Inventada\nPV1|1|I|SALA-FICCION^CAM-0||||||||||||||||V-DEMO-0001^^^DEMO-HOSP|||||||||||||||||||||||||20261220100000+0100",
     "verified_positions": {
       "MSH-3": "AULAINTEROPERABLE-TEST",
       "MSH-4": "DEMO-HOSP",
@@ -1152,7 +1173,7 @@
   "aprobacion": {
     "por": "AulaInteroperable",
     "fecha": "2026-12-21",
-    "alcance": "Contrato docente de ingreso y alta en modo TEST."
+    "alcance": "Ingreso, alta y actualización demográfica en modo TEST."
   },
   "legal_notice": "AulaInteroperable: material original bajo licencia MIT; solo enseñanza con datos sintéticos, no uso clínico. HL7® y FHIR® son marcas de Health Level Seven International; su mención identifica los estándares y no implica respaldo. MIT no concede derechos sobre especificaciones, marcas ni otros materiales de terceros; no se reproducen tablas ni extractos de v2. Verificar los términos aplicables antes de publicar.",
   "identifier_namespace": {
@@ -1200,8 +1221,8 @@
     "rules": [
       "MSH, EVN, PID y PV1 se separan por CR, sin terminador final. PID-1 y PV1-1 valen 1. Se conservan los campos intermedios vacíos.",
       "Escapar | ^ ~ barra inversa y & mediante F S R E T entre barras inversas. La entrada HL7 de este perfil no interpreta escapes.",
-      "Se requiere al menos un identificador con valor en cada recurso. El system exacto de cada recurso corresponde a DEMO-HOSP. Sin system usar SIN-CATALOGO. Otro system bloquea.",
-      "En A03 la autoridad ausente y la conversión a U se explican en la traza. En A01 se añade un aviso por cada una."
+      "Se requiere al menos un identificador con valor en cada recurso. El system exacto de cada recurso corresponde a DEMO-HOSP. Sin system usar SIN-CATALOGO. Otro system bloquea, salvo en los identificadores adicionales de Encounter que A08 descarta completos.",
+      "En A03 la autoridad ausente y la conversión a U se explican en la traza. En A01 y A08 se añade un aviso por cada una."
     ],
     "rows": [
       {
@@ -1310,10 +1331,75 @@
         "rule": "Inferir la ocurrencia del alta.",
         "event": "A03"
       }
-    ]
+    ],
+    "messages": {
+      "json": "JSON inválido.",
+      "collection": "Se requiere un Bundle de tipo collection.",
+      "entries": "Se requieren exactamente un Patient y un Encounter.",
+      "security": "Falta la marca HTEST en {recurso}.",
+      "reference": "Encounter.subject.reference no corresponde al Patient del Bundle.",
+      "classSystem": "Encounter.class requiere v3-ActCode.",
+      "classCode": "Encounter.class.code fuera del perfil.",
+      "patientId": "Falta al menos un identificador en Patient.identifier.",
+      "encounterId": "Falta al menos un identificador en Encounter.identifier.",
+      "identifierSystem": "{ruta}.system ajeno al perfil.",
+      "family": "Falta un Patient.name con family.",
+      "name": "Patient.name requiere family o given.",
+      "birthDate": "Patient.birthDate inválida.",
+      "gender": "Patient.gender fuera del perfil.",
+      "list": "{ruta} debe ser una lista.",
+      "required": "{ruta} requiere texto sin caracteres de control.",
+      "time": "{ruta} inválido. Usa fecha completa o fecha y hora con segundos y zona.",
+      "missingSystem": "{ruta} · {valor} sin system → SIN-CATALOGO.",
+      "unknownGender": "Patient.gender {valor} → U."
+    },
+    "a08": {
+      "messages": {
+        "UNSUPPORTED_EVENT": "En este laboratorio A08 solo admite la actualización demográfica del paciente en dirección Bundle FHIR → ADT^A08.",
+        "PERIOD_END_FORBIDDEN": "A08 no admite Encounter.period.end: representa un encuentro en curso.",
+        "DISCHARGE_DISPOSITION_CONFLICT": "A08 no admite disposición de alta.",
+        "loss": "{ruta} · Se omite este dato porque queda fuera del perfil demográfico A08.",
+        "location": "Encounter.location · Se omite la ubicación porque A08 solo actualiza la demografía del paciente."
+      },
+      "rules": {
+        "I01": "Generar la cabecera TEST con MSH-9 igual a ADT^A08^ADT_A01.",
+        "I04": "Omitir EVN-6 sin origen. Se desconoce la hora de actualización.",
+        "I11": "Omitir Encounter.location con aviso si existe. Dejar PV1-3 vacío.",
+        "I12": "Usar solo Encounter.identifier[0] como valor^^^AUTORIDAD^VN en PV1-19.",
+        "I13": "El ingreso en PV1-44 aporta contexto. A08 no modifica el episodio.",
+        "I15": "Registrar cada pérdida tras el campo correspondiente, incluidos los identificadores adicionales de Encounter. No escribir en HL7."
+      },
+      "warningOrder": [
+        "MSH_INVENTED",
+        "RECORDED_TIME_INVENTED",
+        "EVENT_TIME_OMITTED",
+        "A08_DEMOGRAPHIC_ONLY",
+        "missingSystem",
+        "unknownGender",
+        "losses"
+      ],
+      "validationOrder": [
+        "Bundle",
+        "HTEST",
+        "Encounter.subject.reference",
+        "Encounter.status",
+        "Encounter.period.start",
+        "Encounter.period.end",
+        "ENCOUNTER_TIME",
+        "Encounter.hospitalization.dischargeDisposition",
+        "Encounter.class.system",
+        "Patient.identifier",
+        "Patient.name",
+        "Patient.birthDate",
+        "Patient.gender",
+        "Patient.address",
+        "Encounter.class.code",
+        "Encounter.identifier"
+      ]
+    }
   },
   "example_a03": {
     "id": "a03-sintetico-01",
-    "message_lf": "MSH|^~\\&|AULAINTEROPERABLE-TEST|DEMO-HOSP|RECEPTOR-TEST|CENTRO-DESTINO|20261221120500+0100||ADT^A03^ADT_A03|MSG-TEST-A03|T|2.5.1\nEVN|A03|20261221120500+0100||||20261221120000+0100\nPID|1||000123^^^DEMO-HOSP~EXT-FICT-9^^^SIN-CATALOGO||NubeInventada^LinaFicticia^Mar~NubeInventada^Lina||200104|U|||Via Imaginaria 0^^Villa Inventada\nPV1|1|I|SALA-FICCION^CAM-0||||||||||||||||V-DEMO-0001^^^DEMO-HOSP|||||||||||||||||home||||||||20261220100000+0100|20261221120000+0100"
+    "message_lf": "MSH|^~\\&|AULAINTEROPERABLE-TEST|DEMO-HOSP|RECEPTOR-TEST|CENTRO-DESTINO|20261221120500+0100||ADT^A03^ADT_A03|MSG-TEST-A03|T|2.5.1\nEVN|A03|20261221120500+0100||||20261221120000+0100\nPID|1||000123^^^DEMO-HOSP~EXT-FICT-9^^^SIN-CATALOGO||APELLIDO-TEST^DATO-A^DATO-B~APELLIDO-TEST^DATO-C||200104|U|||Via Imaginaria 0^^Villa Inventada\nPV1|1|I|SALA-FICCION^CAM-0||||||||||||||||V-DEMO-0001^^^DEMO-HOSP|||||||||||||||||home||||||||20261220100000+0100|20261221120000+0100"
   }
 }

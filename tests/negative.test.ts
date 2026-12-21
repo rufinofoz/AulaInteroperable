@@ -2,6 +2,7 @@ import { describe,it,expect } from 'vitest';
 import { parseHL7v2,MAX_BYTES,ISSUE_CATALOG } from '../src/parser';
 import { transform,authoritySlug } from '../src/transform';
 import { inverse } from '../src/inverse';
+import update from './fixtures/inverse-a08.input.json';
 import alta from './fixtures/inverse-a03.input.json';
 import { contract } from '../src/contract';
 import { BASE,field,variant,has } from './helpers';
@@ -143,8 +144,8 @@ describe('G09 pérdida, ausencias, IDs y NFD',()=>{
     expect(repeated.bundle!.entry[0].resource).not.toHaveProperty('gender');expect(has(repeated,'REPETITION_UNSUPPORTED')).toBe(true);
   });
   it('autorizadas las repeticiones de nombre; no añade objetos vacíos',()=>{
-    const r=variant('PID',5,'^Lina~Apellido&Extra^^Mar~^^^Tit');
-    expect(r.bundle!.entry[0].resource.name).toEqual([{given:['Lina']},{family:'Apellido',given:['Mar']}]);
+    const r=variant('PID',5,'^DATO-C~Apellido&Extra^^DATO-B~^^^Tit');
+    expect(r.bundle!.entry[0].resource.name).toEqual([{given:['DATO-C']},{family:'Apellido',given:['DATO-B']}]);
     expect(has(r,'COMPONENT_UNMAPPED','PID-5[2].1.2')).toBe(true);
     expect(has(r,'INVALID_NAME','PID-5[3]')).toBe(true);
   });
@@ -206,7 +207,7 @@ describe('G05 fechas, clase, género, estado',()=>{
   });
 });
 describe('Catálogo completo',()=>{
-  it('alcanza los 41 códigos con entradas sintéticas en ambas direcciones',()=>{
+  it('alcanza los 43 códigos con entradas sintéticas en ambas direcciones',()=>{
     const cases=[
       '',BASE+'\nBAD|1',BASE.replace('MSH|','MSH!'),field(BASE,'PID',5,'A\\B'),
       field(BASE,'PID',3,''),field(BASE,'PID',8,'F~M'),field(BASE,'MSH',12,'2.3'),field(BASE,'MSH',9,'ORU^R01'),
@@ -232,6 +233,7 @@ describe('Catálogo completo',()=>{
         result.warningCodes.forEach(code=>observed.add(code));
       }
     }
+    inverse(JSON.stringify(update),{event:'A08'}).warningCodes.forEach(code=>observed.add(code));
     expect([...observed].sort()).toEqual(Object.keys(ISSUE_CATALOG).sort());
   });
 });

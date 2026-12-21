@@ -293,13 +293,19 @@ function derive(doc:Doc, normalized:string, rec:Recorder):void {
   constants(label);
 }
 export function transform(input:string,event:AdtEvent='A01'):TransformResult{
+  function unsupported(source:string,raw:string|null,reason:string):TransformResult {
+    const ruleId='M09';
+    return {bundle:null,issues:[{code:'UNSUPPORTED_EVENT',severity:'error',source,ruleId,message:reason}],
+      trace:[{ruleId,source,raw,target:null,result:null,state:'error',reason}]};
+  }
+  if(event==='A08')return unsupported('Selector',event,issueText('UNSUPPORTED_EVENT',event));
   const parsed=parseHL7v2(input);
   if(!parsed.ok)return {bundle:null,trace:parsed.trace,issues:parsed.issues};
-  if(!Object.hasOwn(contract.eventProfiles,event)){
-    const row=getRow('M09');
-    return {bundle:null,issues:[{code:'UNSUPPORTED_EVENT',severity:'error',source:'Selector',ruleId:row.id}],
-      trace:[{ruleId:row.id,source:'Selector',raw:event,target:null,result:null,state:'error',reason:contract.issue_catalog.UNSUPPORTED_EVENT}]};
-  }
+  if(!Object.hasOwn(contract.eventProfiles,event))
+    return unsupported('Selector',event,contract.issue_catalog.UNSUPPORTED_EVENT);
+  const type=getField(parsed.message,'MSH',9).repetitions[0];
+  if(type.components[0]?.raw==='ADT' && type.components[1]?.raw==='A08')
+    return unsupported(type.coordinate,type.raw,issueText('UNSUPPORTED_EVENT','A08'));
   const rec=new Recorder(event), doc:Doc={};
   const message=parsed.message;
   const seen=new Set<string>();

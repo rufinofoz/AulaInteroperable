@@ -11,7 +11,7 @@
   },
   "entry": [
     {
-      "fullUrl": "urn:uuid:c67edc44-ae28-5806-bf1e-c285b9d28395",
+      "fullUrl": "urn:uuid:0afcffd2-2b47-58fa-ba2e-a652be167345",
       "resource": {
         "resourceType": "Patient",
         "meta": {
@@ -33,16 +33,16 @@
         ],
         "name": [
           {
-            "family": "NubeInventada",
+            "family": "APELLIDO-TEST",
             "given": [
-              "LinaFicticia",
-              "Mar"
+              "DATO-A",
+              "DATO-B"
             ]
           },
           {
-            "family": "NubeInventada",
+            "family": "APELLIDO-TEST",
             "given": [
-              "Lina"
+              "DATO-C"
             ]
           }
         ],
@@ -59,7 +59,7 @@
       }
     },
     {
-      "fullUrl": "urn:uuid:e2b2cfcc-6ec5-5395-8eeb-32263d0fd71c",
+      "fullUrl": "urn:uuid:f90a1328-4af0-51d2-8403-33097367fcc7",
       "resource": {
         "resourceType": "Encounter",
         "meta": {
@@ -70,13 +70,13 @@
             }
           ]
         },
-        "status": "in-progress",
+        "status": "finished",
         "class": {
           "system": "http://terminology.hl7.org/CodeSystem/v3-ActCode",
           "code": "IMP"
         },
         "subject": {
-          "reference": "urn:uuid:c67edc44-ae28-5806-bf1e-c285b9d28395"
+          "reference": "urn:uuid:0afcffd2-2b47-58fa-ba2e-a652be167345"
         },
         "identifier": [
           {
@@ -85,7 +85,18 @@
           }
         ],
         "period": {
-          "start": "2026-12-20T10:00:00+01:00"
+          "start": "2026-12-20T10:00:00+01:00",
+          "end": "2026-12-21T12:00:00+01:00"
+        },
+        "hospitalization": {
+          "dischargeDisposition": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/discharge-disposition",
+                "code": "home"
+              }
+            ]
+          }
         }
       }
     }

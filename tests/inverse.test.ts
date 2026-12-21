@@ -57,7 +57,7 @@ it('admite orden inverso y conserva zona negativa',()=>{
 it('ida y vuelta del ejemplo, con tipos añadidos, primer given y sin ubicación',()=>{
   const result=inverse(JSON.stringify(api.transform(BASE).bundle),options);
   const expected=BASE.split('\n').slice(2);
-  expected[0]=expected[0].replace('DEMO-HOSP','DEMO-HOSP^MR').replace('SIN-CATALOGO','SIN-CATALOGO^MR').replace('^Mar','');
+  expected[0]=expected[0].replace('DEMO-HOSP','DEMO-HOSP^MR').replace('SIN-CATALOGO','SIN-CATALOGO^MR').replace('^DATO-B','');
   expected[1]=expected[1].replace('SALA-FICCION^CAM-0','').replace('DEMO-HOSP','DEMO-HOSP^VN');
   expect(result.adt?.split('\r').slice(2)).toEqual(expected);
 });

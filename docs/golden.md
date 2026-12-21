@@ -1,11 +1,11 @@
 # Referencia de ingreso y alta
 
-Para A01 se conservan los sistemas de identificadores del ejemplo original (`base.expected.qwen.original.txt`). El cambio de MSH-3 modifica los UUID v5 porque se calculan sobre el mensaje normalizado completo.
+Para A01 se conservan los sistemas de identificadores del ejemplo original (`base.expected.original.txt`). Los UUID v5 se calculan sobre el mensaje normalizado completo, incluidos los valores sintéticos de PID-5.
 
 ## UUID v5 (G06/D02, marcadores históricos G03)
 
-- Patient: `urn:uuid:c67edc44-ae28-5806-bf1e-c285b9d28395`.
-- Encounter: `urn:uuid:e2b2cfcc-6ec5-5395-8eeb-32263d0fd71c`.
+- Patient: `urn:uuid:24c325c1-d8e8-5376-9cb0-b884e1a9cfb9`.
+- Encounter: `urn:uuid:66902ea6-a0fe-5153-a0a9-759ec8e4d9fc`.
 
 Se sustituyen las dos ocurrencias del marcador Patient y la única del marcador Encounter; desaparecen al sustituirlos los escapes de las aperturas angulares que venían en el mensaje.
 
@@ -28,6 +28,6 @@ El ejemplo A01 conserva 62 registros de traza y 9 avisos. MSH-9 indica el evento
 
 ## Alta A03
 
-La [entrada sintética](../tests/fixtures/a03.hl7) cambia el mensaje normalizado y, por tanto, los UUID de las dos entradas y la referencia al paciente. El [Bundle esperado](../tests/fixtures/a03.expected.qwen.json) conserva el Patient de ingreso. El encuentro finaliza el 21 de diciembre y la disposición es `home`.
+La [entrada sintética](../tests/fixtures/a03.hl7) cambia el mensaje normalizado y, por tanto, los UUID de las dos entradas y la referencia al paciente. El [Bundle esperado](../tests/fixtures/a03.expected.json) conserva el Patient de ingreso. El encuentro finaliza el 21 de diciembre y la disposición es `home`.
 
-La [entrada de vuelta](../tests/fixtures/inverse-a03.input.json) reproduce ese Bundle. El [ADT esperado](../tests/fixtures/inverse-a03.expected.qwen.json) conserva los datos de ese Patient según las reglas de PID, con el primer given de cada nombre. PV1-3 queda vacío. Para repetir la comparación se fijan el reloj en `2026-12-21T12:05:00+01:00` y el control en `TEST-AULAINTEROPERABLE-0001`.
+La [entrada de vuelta](../tests/fixtures/inverse-a03.input.json) reproduce ese Bundle. El [ADT esperado](../tests/fixtures/inverse-a03.expected.json) conserva los datos de ese Patient según las reglas de PID, con el primer given de cada nombre. PV1-3 queda vacío. Para repetir la comparación se fijan el reloj en `2026-12-21T12:05:00+01:00` y el control en `TEST-AULAINTEROPERABLE-0001`.

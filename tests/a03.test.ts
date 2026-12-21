@@ -4,9 +4,9 @@ import { contract, type AdtEvent } from '../src/contract';
 import { inverse } from '../src/inverse';
 import { transform } from '../src/transform';
 import { BASE,field,expectedUuid } from './helpers';
-import bundle from './fixtures/a03.expected.qwen.json';
+import bundle from './fixtures/a03.expected.json';
 import input from './fixtures/inverse-a03.input.json';
-import output from './fixtures/inverse-a03.expected.qwen.json';
+import output from './fixtures/inverse-a03.expected.json';
 import admissionExample from '../src/example-inverse.json';
 import example from '../src/example-inverse-a03.json';
 
@@ -67,7 +67,7 @@ describe('Referencias A03',()=>{
     const c=transform(b.adt!,'A03').bundle!;
     const enc=a.entry[1].resource;
     expect(c.entry[1].resource).toEqual({...enc,subject:{reference:c.entry[0].fullUrl}});
-    expect(c.entry[0].resource.name[0].given).toEqual(['LinaFicticia']);
+    expect(c.entry[0].resource.name[0].given).toEqual(['DATO-A']);
     expect(inverse(JSON.stringify(c),options).adt).toBe(b.adt);
   });
   it('traza de ida por coordenada y ruta, sin escrituras desde EVN',()=>{
@@ -93,7 +93,7 @@ describe('Referencias A03',()=>{
 });
 describe('Elección y validación',()=>{
   it('bloquea un selector ajeno al perfil incluso fuera de la interfaz',()=>{
-    const event='A08' as AdtEvent;
+    const event='A02' as AdtEvent;
     expect(transform(message,event)).toMatchObject({bundle:null,issues:[{code:'UNSUPPORTED_EVENT'}]});
     expect(inverse(JSON.stringify(input),{event})).toMatchObject({adt:null,errorCode:'UNSUPPORTED_EVENT'});
   });

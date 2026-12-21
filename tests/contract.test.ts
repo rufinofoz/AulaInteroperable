@@ -6,15 +6,15 @@ const md=readFileSync(new URL('../MAPPING.md',import.meta.url),'utf8');
 const json=readFileSync(new URL('../mapping.json',import.meta.url),'utf8');
 const cell=(v:string)=>v.replaceAll('\\','&#92;').replaceAll('|','&#124;').replaceAll('\n',' ');
 describe('Puerta de CI: integridad y paridad del contrato aprobado',()=>{
-  it('v1.5, 48 filas de ida, 17 de vuelta, 12 reglas y 41 códigos',()=>{
-    expect(contract.version).toBe('1.5');expect(contract.schemaVersion).toBe('1.5');expect(contract.estado).toBe('aprobado');
+  it('v1.6, 48 filas de ida, 17 de vuelta, 13 reglas y 43 códigos',()=>{
+    expect(contract.version).toBe('1.6');expect(contract.schemaVersion).toBe('1.6');expect(contract.estado).toBe('aprobado');
     expect(md).toContain('## Revisión v'+contract.version+' — '+contract.revision.fecha.split('-').reverse().join('/'));
     expect(md).toContain(contract.revision.nota);
     expect(contract.proyecto).toBe('AulaInteroperable');expect(contract.licencia).toBe('MIT');
-    expect(rows).toHaveLength(48);expect(contract.inverse.rows).toHaveLength(17);expect(contract.global_rules).toHaveLength(12);
-    expect(Object.keys(issueCatalog)).toHaveLength(41);
-    expect(createHash('sha256').update(json).digest('hex')).toBe('9e4f4dc5fccf6608b9c5707210dff4a476629df75da3ab5112548ad30da05732');
-    expect(createHash('sha256').update(md).digest('hex')).toBe('4f9b9ce7b4300e4c286afaafb29de6647944ced0d6f3d7160393be4190c415f7');
+    expect(rows).toHaveLength(48);expect(contract.inverse.rows).toHaveLength(17);expect(contract.global_rules).toHaveLength(13);
+    expect(Object.keys(issueCatalog)).toHaveLength(43);
+    expect(createHash('sha256').update(json).digest('hex')).toBe('5009ebddbb5df4679d8af20e4656e54dab495b4d109bb54445bba427c9ad36d9');
+    expect(createHash('sha256').update(md).digest('hex')).toBe('88f54b919b49843797b26c70d6f05a6c06dc21b795023673ec06449c7d099129');
   });
   it('coinciden todas las celdas, el orden, reglas, códigos, auditoría y ejemplo',()=>{
     const expected=rows.map(r=>'| '+[
@@ -27,6 +27,12 @@ describe('Puerta de CI: integridad y paridad del contrato aprobado',()=>{
     for(const a of contract.audit_decisions)expect(md).toContain('**['+a.id+']** '+a.decision);
     for(const r of contract.inverse.rows)
       expect(md).toContain('| '+[r.id,r.source,r.target,r.event??'Ambos',r.rule].map(cell).join(' | ')+' |');
+    for(const [id,rule] of Object.entries(contract.inverse.a08.rules)){
+      expect(md).toContain('| '+id+' | '+cell(rule)+' |');
+      expect(contract.inverse.rows.some(row=>row.id===id)).toBe(true);
+    }
+    for(const catalog of [contract.inverse.messages,contract.inverse.a08.messages])
+      for(const [key,value] of Object.entries(catalog))expect(md).toContain('| '+key+' | '+cell(value)+' |');
     for(const ref of contract.sources)expect(md).toContain(ref.url);
     expect(md).toContain(contract.example_a03.message_lf);
     expect(md).toContain(contract.example_input.message_lf);expect(md).toContain(contract.legal_notice);
@@ -34,7 +40,9 @@ describe('Puerta de CI: integridad y paridad del contrato aprobado',()=>{
   it('perfiles cerrados, reglas estables y terminología exacta',()=>{
     expect(contract.eventProfiles).toEqual({
       A01:{encounterStatus:'in-progress',periodStart:'required',periodEnd:'forbidden',dischargeDisposition:'forbidden'},
-      A03:{encounterStatus:'finished',periodStart:'required',periodEnd:'required',dischargeDisposition:'optional'}
+      A03:{encounterStatus:'finished',periodStart:'required',periodEnd:'required',dischargeDisposition:'optional'},
+      A08:{encounterStatus:'in-progress',periodStart:'required',periodEnd:'forbidden',dischargeDisposition:'forbidden',
+        direction:'inverse',messageStructure:'ADT_A01',scope:'demographic',eventTime:'omitted'}
     });
     const ids=[...rows,...contract.inverse.rows].map(r=>r.id);
     expect(new Set(ids).size).toBe(ids.length);

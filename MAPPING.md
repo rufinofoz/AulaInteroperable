@@ -1,21 +1,22 @@
-# AulaInteroperable · ADT^A01 y ADT^A03 ↔ Bundle FHIR R4
+# AulaInteroperable · A01 y A03 ↔ FHIR R4 · FHIR R4 → A08 demográfico
 
-## Revisión v1.5 — 21/12/2026
+## Revisión v1.6 — 21/12/2026
 
-Se añade el alta ADT^A03 en ambas direcciones. El alumno elige un perfil por evento con validación por estado.
+El alumno elige entre ingreso A01 y alta A03 en ambas direcciones o actualización demográfica A08 solo desde un Bundle FHIR R4 hacia HL7 v2.5.1.
 
 El laboratorio trabaja con un único mensaje HL7 v2.5.1 o un único Bundle JSON FHIR R4 v4.0.1 de tipo `collection`. Elige **Evento ADT** y **Dirección** antes de transformar. El contenido debe ajustarse a esa elección. No se generan secuencias de eventos. Solo se admiten datos sintéticos en modo de entrenamiento.
 
 - **A01 · Ingreso** exige `Encounter.status=in-progress` y `period.start`. Prohíbe `period.end` y `hospitalization.dischargeDisposition`. En la ida, un PV1-45 poblado se pierde con aviso y PV1-36 poblado bloquea.
 - **A03 · Alta** exige `Encounter.status=finished`, `period.start` y `period.end`. El alta puede coincidir con el ingreso o ser posterior. La disposición es opcional.
+- **A08 · Actualización demográfica** solo admite Bundle FHIR R4 → ADT^A08. Exige un episodio en curso con ingreso, sin alta ni disposición. El PID contiene la foto completa de los datos admitidos. PV1 conserva el contexto.
 
 ### Selección y precedencia
 
-Tras validar la estructura se aplican los controles de G12 en orden. Los requisitos del Bundle incluyen HTEST y una referencia resoluble. En HL7, si MSH-9 comunica otro de los dos eventos se aplica `EVENT_SELECTION_CONFLICT`. Un evento ajeno al perfil o una estructura .3 incorrecta producen `UNSUPPORTED_EVENT`. EVN-1 discordante produce `EVENT_CONFLICT`. En A03 los mensajes de `REQUIRED_MISSING` para el periodo son «A03 requiere PV1-44 (fecha/hora de ingreso).» y «A03 requiere PV1-45 (fecha/hora de alta).».
+Tras validar la estructura se aplican los controles de G12 en orden. Los requisitos del Bundle incluyen HTEST y una referencia resoluble. En HL7, si MSH-9 comunica el otro evento bidireccional se aplica `EVENT_SELECTION_CONFLICT`. Seleccionar A08 en la ida, recibir ADT^A08 en MSH-9, un evento ajeno al perfil o una estructura .3 incorrecta producen `UNSUPPORTED_EVENT`. EVN-1 discordante produce `EVENT_CONFLICT`. En A03 los mensajes de `REQUIRED_MISSING` para el periodo son «A03 requiere PV1-44 (fecha/hora de ingreso).» y «A03 requiere PV1-45 (fecha/hora de alta).».
 
 ### Fechas y traza
 
-MSH-7 y EVN-2 comparten una única lectura del reloj al generar HL7. EVN-2 representa el registro generado. EVN-6 se infiere del ingreso en A01 o del alta en A03. Una fecha civil, por ejemplo `2026-12-21`, produce `20261221` en PV1 y EVN-6. En la ida EVN-2 y EVN-6 se validan y se omiten, incluso si faltan las fechas de PV1. La traza distingue valores mapeados, inventados, inferidos, ausentes, perdidos y omitidos. En la inversa, cualquier error bloquea el mensaje completo.
+MSH-7 y EVN-2 comparten una única lectura del reloj al generar HL7. EVN-2 representa el registro generado. EVN-6 se infiere del ingreso en A01 o del alta en A03. En A08 el registro y la ocurrencia son distintos. EVN termina en EVN-2 y el inicio del episodio se usa solo en PV1-44. En A01 y A03 una fecha civil, por ejemplo `2026-12-21`, produce `20261221` en PV1 y EVN-6. En la ida EVN-2 y EVN-6 se validan y se omiten, incluso si faltan las fechas de PV1. La traza distingue valores mapeados, inventados, inferidos, ausentes, perdidos y omitidos. En la inversa, cualquier error bloquea el mensaje completo.
 
 ### Disposición de alta
 
@@ -25,7 +26,7 @@ HL7 v2.5.1 identifica PV1-36 con la tabla 0112. El ejercicio fija una correspond
 
 En A03 la ausencia produce `DISCHARGE_DISPOSITION_MISSING` y deja el destino vacío. Un concepto presente sin Coding válido o con sistema o código ajeno produce `DISCHARGE_DISPOSITION_UNMAPPED` y se omite. El aviso identifica el sistema si es ajeno o el código recibido en otro caso. Más de un Coding bloquea con `DISCHARGE_DISPOSITION_AMBIGUOUS`. Las pérdidas de `display`, `version`, `userSelected` y `text` se registran por separado.
 
-## HL7 v2.5.1 → FHIR R4
+## HL7 v2.5.1 → FHIR R4 · A01 y A03
 
 R indica un dato requerido, O uno opcional, C una condición del evento y D un valor derivado. E45 selecciona M41 u O16. V06 valida la ocurrencia y O15 registra su omisión. G03 define las rutas P y E.
 
@@ -86,8 +87,12 @@ Bundle collection R4 con exactamente un Patient y un Encounter en cualquier orde
 
 - MSH, EVN, PID y PV1 se separan por CR, sin terminador final. PID-1 y PV1-1 valen 1. Se conservan los campos intermedios vacíos.
 - Escapar | ^ ~ barra inversa y & mediante F S R E T entre barras inversas. La entrada HL7 de este perfil no interpreta escapes.
-- Se requiere al menos un identificador con valor en cada recurso. El system exacto de cada recurso corresponde a DEMO-HOSP. Sin system usar SIN-CATALOGO. Otro system bloquea.
-- En A03 la autoridad ausente y la conversión a U se explican en la traza. En A01 se añade un aviso por cada una.
+- Se requiere al menos un identificador con valor en cada recurso. El system exacto de cada recurso corresponde a DEMO-HOSP. Sin system usar SIN-CATALOGO. Otro system bloquea, salvo en los identificadores adicionales de Encounter que A08 descarta completos.
+- En A03 la autoridad ausente y la conversión a U se explican en la traza. En A01 y A08 se añade un aviso por cada una.
+
+### Ingreso y alta
+
+Las filas de la tabla siguiente corresponden a A01 y A03. Para A08 se aplican las reglas comunes con las variantes indicadas a continuación.
 
 | Regla | Origen | Destino | Evento | Transformación |
 |---|---|---|---|---|
@@ -108,6 +113,36 @@ Bundle collection R4 con exactamente un Patient y un Encounter en cualquier orde
 | I15 | Encounter.period.end | PV1-45 | A03 | Alta según G05. En A01 el campo queda vacío. |
 | I16 | Encounter.hospitalization.dischargeDisposition | PV1-36 | A03 | Copiar únicamente coding[0].code con sistema y código del perfil. |
 | I17 | Encounter.period.end | EVN-6 | A03 | Inferir la ocurrencia del alta. |
+
+### Actualización demográfica A08
+
+El capítulo 3 de HL7 v2.5.1 contempla A08 para actualizar información de un paciente y utiliza la estructura ADT_A01. Este laboratorio restringe el ejercicio a demografía. Solo se generan MSH, EVN, PID y PV1. La cabecera lleva `ADT^A08^ADT_A01` y `MSH-11=T`. Una única lectura con zona alimenta MSH-7 y EVN-2. El registro no permite conocer la hora de actualización.
+
+**Entrada y orden de validación.** Se acepta una colección con un Patient, un Encounter y la marca HTEST en los tres recursos, con la referencia al paciente resuelta según el perfil común. El primer fallo bloquea la salida, los avisos y la traza provisional.
+
+1. Comprobar la estructura del Bundle, HTEST y la referencia de Encounter.subject al Patient, por ejemplo `Patient/paciente-demo`.
+2. Validar `in-progress` (STATUS_CONFLICT), presencia de start (PERIOD_START_REQUIRED) y ausencia de end (PERIOD_END_FORBIDDEN). Validar el formato de la fecha según G05. El fin prohibido impide comparar extremos. Rechazar cualquier disposición con DISCHARGE_DISPOSITION_CONFLICT y comprobar class.system.
+3. Validar Patient.identifier, name, birthDate, gender y address, en ese orden. Aplicar las reglas de I05 a I09.
+4. Validar class.code (IMP, AMB o EMER) y finalmente el primer identificador de Encounter. Los demás se omiten con aviso.
+
+**Foto del PID.** No se comparan versiones del paciente ni se generan cambios parciales. Se repiten todos los identificadores y nombres en el orden recibido. Se conserva la precisión de birthDate. Se usa solo la primera línea y ciudad de la primera dirección. Si no aportan datos se cierra el PID tras PID-8. Los campos intermedios vacíos conservan su posición.
+
+**Pérdidas y traza.** Cada nombre pierde los given posteriores al primero. La primera dirección pierde las líneas adicionales, state, postalCode y country. Las direcciones restantes se omiten por índice. Se registra telecom completo y cualquier otro campo de Patient ajeno al perfil, incluidos los componentes no usados de identificadores, nombres y direcciones. resourceType, id y meta son datos de estructura, referencia y control. Los avisos de pérdida empiezan por la ruta FHIR y siguen el orden de la traza.
+
+La secuencia comienza con I01, I14, I02, I03 e I04. Siguen I05 a I09 y después I10, I11, I12 e I13. Cada I15 se intercala tras el dato al que corresponde. I14 valida el estado sin cambiar la selección. I11 deja PV1-3 vacío. Los usos de I04 e I15 en esta tabla se limitan a A08.
+
+| Regla A08 | Aplicación |
+|---|---|
+| I01 | Generar la cabecera TEST con MSH-9 igual a ADT^A08^ADT_A01. |
+| I04 | Omitir EVN-6 sin origen. Se desconoce la hora de actualización. |
+| I11 | Omitir Encounter.location con aviso si existe. Dejar PV1-3 vacío. |
+| I12 | Usar solo Encounter.identifier[0] como valor^^^AUTORIDAD^VN en PV1-19. |
+| I13 | El ingreso en PV1-44 aporta contexto. A08 no modifica el episodio. |
+| I15 | Registrar cada pérdida tras el campo correspondiente, incluidos los identificadores adicionales de Encounter. No escribir en HL7. |
+
+**Orden de avisos.** `MSH_INVENTED` → `RECORDED_TIME_INVENTED` → `EVENT_TIME_OMITTED` → `A08_DEMOGRAPHIC_ONLY` → identificadores sin system → género U → pérdidas. Las conversiones y las pérdidas solo se avisan cuando corresponden.
+
+[Bundle de ejemplo](tests/fixtures/inverse-a08.input.json) y [resultado de referencia](tests/fixtures/inverse-a08.expected.json). Para reproducirlo, el reloj se fija en `2026-12-21T18:30:00Z` y el control en `GOLDEN-A08-001`.
 
 ## Reglas transversales
 
@@ -134,6 +169,8 @@ Bundle collection R4 con exactamente un Patient y un Encounter en cualquier orde
 **G11 — Precedencia de ausencia, forma y error semántico.** Tras G01/G02, detectar ausencias y emitir EXPLICIT_NULL antes de validar cardinalidad. Una repetición adicional en campo unitario produce REPETITION_UNSUPPORTED, bloqueante solo en R, salvo las reglas específicas de PV1-36 y PV1-45 en A01. En MSH-9 comprobar primero presencia de .1 y .2, después coincidencia con el evento, estructura opcional y ausencia de .4+ poblados. Aplicar E02 y P08 a los valores presentes. Si ninguna repetición obligatoria es utilizable, emitir REQUIRED_MISSING. Descartar resultados según G08.
 
 **G12 — Selección y orden de validación.** El evento lo declara el alumno. No se deduce del contenido ni se generan secuencias. Tras comprobar la estructura, aplicar en este orden los controles que correspondan a la dirección elegida. EVENT_SELECTION_CONFLICT → STATUS_CONFLICT → PERIOD_START_REQUIRED → PERIOD_END_REQUIRED o PERIOD_END_FORBIDDEN → DATE_PRECISION_MISMATCH → PERIOD_ORDER_INVALID → DISCHARGE_DISPOSITION_CONFLICT → DISCHARGE_DISPOSITION_AMBIGUOUS. En HL7 las ausencias de PV1-44 y PV1-45 obligatorios usan REQUIRED_MISSING. Validar formato antes de comparar. En A01 un Bundle finished con end falla por estado, mientras que in-progress con end falla por fin prohibido.
+
+**G13 — Actualización demográfica A08.** Solo se permite Bundle FHIR R4 → ADT^A08 con estructura ADT_A01. El PID representa los datos demográficos completos admitidos por el perfil, sin cálculo de diferencias. PV1 identifica el episodio en curso y no lo modifica. La entrada HL7 A08 o su selección en esa dirección bloquean con UNSUPPORTED_EVENT.
 
 ## Catálogo de avisos y errores
 
@@ -180,6 +217,39 @@ Bundle collection R4 con exactamente un Patient y un Encounter en cualquier orde
 | MSH_INVENTED | MSH se ha generado para el laboratorio en modo TEST; no procede del Bundle. |
 | RECORDED_TIME_INVENTED | EVN-2 se ha generado con la hora de transformación; el Bundle no contiene la hora de registro del evento. |
 | EVENT_TIME_INFERRED | EVN-6 se ha inferido de Encounter.period.{extremo}; el Bundle describe el periodo, no demuestra cuándo se emitió el evento. |
+| EVENT_TIME_OMITTED | Se omite EVN-6 porque se desconoce la hora de actualización demográfica. El inicio del episodio no indica cuándo se actualizaron los datos. |
+| A08_DEMOGRAPHIC_ONLY | A08 actualiza solo la demografía del paciente (PID). PV1 aporta contexto y no modifica el episodio ni la ubicación. |
+
+### Mensajes de la conversión a HL7
+
+Las plantillas comunes se completan con la ruta, el recurso o el valor recibido. Las variantes de A08 prevalecen para ese evento, incluido el rechazo en dirección HL7 → FHIR.
+
+| Perfil | Clave | Mensaje |
+|---|---|---|
+| Común | json | JSON inválido. |
+| Común | collection | Se requiere un Bundle de tipo collection. |
+| Común | entries | Se requieren exactamente un Patient y un Encounter. |
+| Común | security | Falta la marca HTEST en {recurso}. |
+| Común | reference | Encounter.subject.reference no corresponde al Patient del Bundle. |
+| Común | classSystem | Encounter.class requiere v3-ActCode. |
+| Común | classCode | Encounter.class.code fuera del perfil. |
+| Común | patientId | Falta al menos un identificador en Patient.identifier. |
+| Común | encounterId | Falta al menos un identificador en Encounter.identifier. |
+| Común | identifierSystem | {ruta}.system ajeno al perfil. |
+| Común | family | Falta un Patient.name con family. |
+| Común | name | Patient.name requiere family o given. |
+| Común | birthDate | Patient.birthDate inválida. |
+| Común | gender | Patient.gender fuera del perfil. |
+| Común | list | {ruta} debe ser una lista. |
+| Común | required | {ruta} requiere texto sin caracteres de control. |
+| Común | time | {ruta} inválido. Usa fecha completa o fecha y hora con segundos y zona. |
+| Común | missingSystem | {ruta} · {valor} sin system → SIN-CATALOGO. |
+| Común | unknownGender | Patient.gender {valor} → U. |
+| A08 | UNSUPPORTED_EVENT | En este laboratorio A08 solo admite la actualización demográfica del paciente en dirección Bundle FHIR → ADT^A08. |
+| A08 | PERIOD_END_FORBIDDEN | A08 no admite Encounter.period.end: representa un encuentro en curso. |
+| A08 | DISCHARGE_DISPOSITION_CONFLICT | A08 no admite disposición de alta. |
+| A08 | loss | {ruta} · Se omite este dato porque queda fuera del perfil demográfico A08. |
+| A08 | location | Encounter.location · Se omite la ubicación porque A08 solo actualiza la demografía del paciente. |
 
 ## Criterios del perfil
 
@@ -202,14 +272,14 @@ Bundle collection R4 con exactamente un Patient y un Encounter en cualquier orde
 ```hl7
 MSH|^~\&|AULAINTEROPERABLE-TEST|DEMO-HOSP|RECEPTOR-TEST|CENTRO-DESTINO|20261220100300+0100||ADT^A01^ADT_A01|MSG-TEST-001|T|2.5.1
 EVN|A01|20261220100200+0100
-PID|1||000123^^^DEMO-HOSP~EXT-FICT-9^^^SIN-CATALOGO||NubeInventada^LinaFicticia^Mar~NubeInventada^Lina||200104|U|||Via Imaginaria 0^^Villa Inventada
+PID|1||000123^^^DEMO-HOSP~EXT-FICT-9^^^SIN-CATALOGO||APELLIDO-TEST^DATO-A^DATO-B~APELLIDO-TEST^DATO-C||200104|U|||Via Imaginaria 0^^Villa Inventada
 PV1|1|I|SALA-FICCION^CAM-0||||||||||||||||V-DEMO-0001^^^DEMO-HOSP|||||||||||||||||||||||||20261220100000+0100
 ```
 
 ```hl7
 MSH|^~\&|AULAINTEROPERABLE-TEST|DEMO-HOSP|RECEPTOR-TEST|CENTRO-DESTINO|20261221120500+0100||ADT^A03^ADT_A03|MSG-TEST-A03|T|2.5.1
 EVN|A03|20261221120500+0100||||20261221120000+0100
-PID|1||000123^^^DEMO-HOSP~EXT-FICT-9^^^SIN-CATALOGO||NubeInventada^LinaFicticia^Mar~NubeInventada^Lina||200104|U|||Via Imaginaria 0^^Villa Inventada
+PID|1||000123^^^DEMO-HOSP~EXT-FICT-9^^^SIN-CATALOGO||APELLIDO-TEST^DATO-A^DATO-B~APELLIDO-TEST^DATO-C||200104|U|||Via Imaginaria 0^^Villa Inventada
 PV1|1|I|SALA-FICCION^CAM-0||||||||||||||||V-DEMO-0001^^^DEMO-HOSP|||||||||||||||||home||||||||20261220100000+0100|20261221120000+0100
 ```
 
@@ -229,6 +299,7 @@ En HL7 v2.5.1, §3.3.3 identifica MSH, EVN, PID y PV1 como segmentos obligatorio
 - [HL7 v2.5.1 · Tabla 0112 de PV1-36](https://www.hl7.eu/HL7v2x/v251/hl7v251tab0112.htm)
 - [FHIR R4 v4.0.1 · Encounter.hospitalization.dischargeDisposition](https://hl7.org/fhir/R4/encounter-definitions.html#Encounter.hospitalization.dischargeDisposition)
 - [FHIR R4 v4.0.1 · Sistema de códigos de disposición de alta](https://hl7.org/fhir/R4/codesystem-encounter-discharge-disposition.html)
+- [HL7 v2.5.1 · Capítulo 3, ADT^A08 y estructura ADT_A01 · Caristix, consulta del 2026-12-21](https://hl7-definition.caristix.com/v2/hl7v2.5.1/TriggerEvents/ADT_A08)
 
 ## Aviso legal y de uso
 

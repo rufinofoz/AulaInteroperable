@@ -11,7 +11,7 @@
   },
   "entry": [
     {
-      "fullUrl": "urn:uuid:840098ad-831f-5445-b375-9ce5352656e7",
+      "fullUrl": "urn:uuid:0afcffd2-2b47-58fa-ba2e-a652be167345",
       "resource": {
         "resourceType": "Patient",
         "meta": {
@@ -33,16 +33,16 @@
         ],
         "name": [
           {
-            "family": "NubeInventada",
+            "family": "APELLIDO-TEST",
             "given": [
-              "LinaFicticia",
-              "Mar"
+              "DATO-A",
+              "DATO-B"
             ]
           },
           {
-            "family": "NubeInventada",
+            "family": "APELLIDO-TEST",
             "given": [
-              "Lina"
+              "DATO-C"
             ]
           }
         ],
@@ -59,7 +59,7 @@
       }
     },
     {
-      "fullUrl": "urn:uuid:e9eb0663-8627-507c-9540-5c84d3a792a4",
+      "fullUrl": "urn:uuid:f90a1328-4af0-51d2-8403-33097367fcc7",
       "resource": {
         "resourceType": "Encounter",
         "meta": {
@@ -76,7 +76,7 @@
           "code": "IMP"
         },
         "subject": {
-          "reference": "urn:uuid:840098ad-831f-5445-b375-9ce5352656e7"
+          "reference": "urn:uuid:0afcffd2-2b47-58fa-ba2e-a652be167345"
         },
         "identifier": [
           {
