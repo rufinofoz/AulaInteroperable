@@ -1,0 +1,40 @@
+name: Unpack temporal
+on:
+  push:
+    paths:
+      - .github/workflows/unpack.yml
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  unpack:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Desempaquetar y publicar
+        run: |
+          set -euo pipefail
+          ZIP="browser-download-20261221T185726.101976018Z-1-aula-interoperable-fase3b-corregido.zip"
+          test -f "$ZIP"
+          python3 - "$ZIP" <<'PY'
+          import sys, zipfile
+          names = zipfile.ZipFile(sys.argv[1]).namelist()
+          assert names, 'zip vacio'
+          for n in names:
+              assert not n.startswith('/') and '..' not in n.split('/'), n
+          for req in ('.github/workflows/ci.yml', 'index.html', 'mapping.json', 'MAPPING.md'):
+              assert req in names, req
+          assert '.github/workflows/unpack.yml' not in names
+          print(len(names), 'archivos')
+          PY
+          rm -rf /tmp/unpack && mkdir -p /tmp/unpack
+          unzip -q "$ZIP" -d /tmp/unpack
+          rsync -a --delete --exclude='.git/' /tmp/unpack/ ./
+          test -f .github/workflows/ci.yml
+          test ! -e .github/workflows/unpack.yml
+          test ! -e "$ZIP"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A
+          git commit -m 'Corregir perdidas A08 y redaccion del contrato v1.6'
+          git push
